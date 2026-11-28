@@ -1,6 +1,14 @@
 # hackathon-eval
 
+![Träffar ni briefen, och juryn?](docs/social-card.png)
+
 Ett enkelt sätt att se hur väl en lösning träffar en brief och de människor som ska bedöma den. Allt underlag körs ihop till ett poängsystem: kriterierna hämtas ur det uppdragsgivaren och juryn faktiskt har sagt, juryn beskrivs som personas, och resultatet visas som ett spindeldiagram och en träff per jurymedlem.
+
+- **Underlag in:** hackathon-brief, projektbrief, inspelningar, anteckningar och jury-intel samlas via en onboarding i sju steg.
+- **Kriterier och personas:** bara det uppdragsgivaren och juryn faktiskt har sagt blir kriterier, och juryn beskrivs som personas med vad de bryr sig om.
+- **Saklig bedömning:** varje poäng har ett spann, ett evidensläge och ett belägg. Regler som körs på datan säger emot när en favorit vilar på planer i stället för det som finns.
+- **Vidare:** luckorna blir konkreta steg med ägare och stoppregel, sorterade efter vad de faktiskt flyttar.
+- **Bygger på** vanliga konsultmetoder för att jämföra alternativ och dra slutsatser, och är öppet att använda och bygga vidare på.
 
 ## Flödet
 

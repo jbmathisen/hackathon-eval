@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root { --bg: #f1f2ef; --ink: #1d2322; --muted: #5d6865; --line: #d3d8d4; --accent: #1f6f5c; --soft: #dcebe5; --tape: #e2ad00; --warn: #b0751c; --ok: #2f7d4f; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body { background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans', 'Segoe UI', sans-serif; position: relative; }
+  .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(31,111,92,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(31,111,92,.07) 1px, transparent 1px); background-size: 30px 30px; }
+  .tape { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: repeating-linear-gradient(-45deg, var(--tape) 0 18px, var(--ink) 18px 36px); }
+  .wrap { position: absolute; inset: 56px 64px 60px 64px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; }
+  .left { display: flex; flex-direction: column; gap: 22px; }
+  .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 17px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-family: 'Archivo', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 66px; line-height: 1.02; letter-spacing: -.01em; }
+  h1 span { background: linear-gradient(transparent 60%, var(--tape) 60% 90%, transparent 90%); }
+  .sub { font-size: 23px; line-height: 1.4; color: var(--muted); max-width: 560px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 15px; }
+  .flow span.c { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+  .flow span.c.hl { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .flow span.a { color: var(--muted); }
+  .right { position: relative; display: flex; justify-content: center; }
+  .radar { width: 430px; height: 430px; }
+  .check { position: absolute; right: -6px; bottom: -8px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; box-shadow: 0 10px 28px rgba(29,35,34,.12); display: flex; flex-direction: column; gap: 8px; width: 290px; }
+  .check .t { font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .check .r { display: flex; justify-content: space-between; gap: 10px; font-size: 16px; }
+  .pill { font-family: 'IBM Plex Mono', monospace; font-size: 12px; border: 1px solid currentColor; border-radius: 99px; padding: 1px 8px; }
+  .pill.w { color: var(--warn); } .pill.o { color: var(--ok); }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="wrap">
+    <div class="left">
+      <span class="eyebrow">Öppen källkod · hackathon-eval</span>
+      <h1>Träffar ni briefen, och <span>juryn?</span></h1>
+      <p class="sub">Brief, inspelningar, anteckningar och jury-intel blir ett poängsystem som säger emot när underlaget inte räcker.</p>
+      <div class="flow">
+        <span class="c">Underlag</span><span class="a">→</span>
+        <span class="c">Kriterier + personas</span><span class="a">→</span>
+        <span class="c">Poäng med evidens</span><span class="a">→</span>
+        <span class="c hl">Saklighetskoll</span><span class="a">→</span>
+        <span class="c hl">Nästa steg</span>
+      </div>
+    </div>
+    <div class="right">
+      <svg class="radar" id="radar" viewBox="0 0 430 430" role="img" aria-label="Spindeldiagram"></svg>
+      <div class="check">
+        <span class="t">Saklighetskoll</span>
+        <div class="r"><span>Plan mot verklighet</span><span class="pill w">Varning</span></div>
+        <div class="r"><span>Håller ledningen?</span><span class="pill w">Tunn</span></div>
+        <div class="r"><span>Avgör vikterna?</span><span class="pill o">OK</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="tape"></div>
+<script>
+  const s = document.getElementById('radar'), NS = 'http://www.w3.org/2000/svg';
+  const N = 10, cx = 215, cy = 205, R = 170;
+  const ang = (i) => (i / N) * Math.PI * 2 - Math.PI / 2;
+  const pt = (i, v) => [cx + Math.cos(ang(i)) * R * v / 5, cy + Math.sin(ang(i)) * R * v / 5];
+  const add = (tag, a) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); s.append(n); return n; };
+  for (let l = 1; l <= 5; l++) add('polygon', { points: [...Array(N)].map((_, i) => pt(i, l).join(',')).join(' '), fill: l === 5 ? '#fff' : 'none', stroke: '#d3d8d4', 'stroke-width': 1 });
+  for (let i = 0; i < N; i++) { const [x, y] = pt(i, 5); add('line', { x1: cx, y1: cy, x2: x, y2: y, stroke: '#d3d8d4' }); }
+  const other = [3, 4, 3, 2, 4, 4, 3, 2, 3, 3], main = [4, 4, 4, 3, 5, 4, 4, 4, 4, 4], low = [2, 4, 2, 3, 5, 4, 3, 3, 3, 3];
+  add('polygon', { points: other.map((v, i) => pt(i, v).join(',')).join(' '), fill: '#b0751c', 'fill-opacity': .08, stroke: '#b0751c', 'stroke-width': 1.6 });
+  add('polygon', { points: main.map((v, i) => pt(i, v).join(',')).join(' '), fill: '#1f6f5c', 'fill-opacity': .2, stroke: '#1f6f5c', 'stroke-width': 3 });
+  add('polygon', { points: low.map((v, i) => pt(i, v).join(',')).join(' '), fill: 'none', stroke: '#1f6f5c', 'stroke-width': 1.8, 'stroke-dasharray': '6 5' });
+  main.forEach((v, i) => { const [x, y] = pt(i, v); add('circle', { cx: x, cy: y, r: 5, fill: '#1f6f5c', stroke: '#fff', 'stroke-width': 2 }); });
+</script>
+</body>
+</html>
