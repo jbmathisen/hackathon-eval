@@ -49,6 +49,16 @@
 .bf details summary { cursor: pointer; color: var(--color-fg); }
 .bf details p, .bf details ul { margin-top: var(--cds-gap-sm); }
 .bf-wrap { container-type: inline-size; }
+.bf-jury { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-md); }
+.bf-person { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.bf-person .nm { display: flex; justify-content: space-between; gap: var(--cds-gap-sm); align-items: baseline; flex-wrap: wrap; }
+.bf-person .nm b { font-weight: var(--cds-font-weight-medium); }
+.bf-person .roll, .bf-person .bg { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.bf-person .look { font-size: var(--cds-font-size-caption); }
+.bf-tag { font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--color-border-line); color: var(--color-fg-muted); white-space: nowrap; }
+.bf-tag.ok { color: var(--color-ok); border-color: currentColor; }
+.bf-person .risk { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.bf-person .risk b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
 </style>
 
 <div class="bf-wrap">
@@ -79,6 +89,12 @@
     </section>
   </div>
 
+  <section class="bf-card" id="juryn">
+    <h2>Träff per jurymedlem</h2>
+    <p class="bf-muted">Varje persons intresse 0–3 per kriterium viktar om poängen. Intresset bygger på bakgrund och roll, och märkningen visar om det de letar efter är bekräftat eller en tolkning.</p>
+    <div class="bf-jury" data-draw="jury" data-source="jurytraff jury"></div>
+  </section>
+
   <section class="bf-card" id="kriterier">
     <div class="bf-bar">
       <h2>Alla kriterier för <span data-draw="valt">—</span></h2>
@@ -107,6 +123,7 @@
     <ul>
       <li>Nya krav från inspelningar, anteckningar eller Discord blir nya rader bland kriterierna, med källa och citat.</li>
       <li>En ny lösning eller en ändrad bedömning blir nya rader bland poängen, med en motivering.</li>
+      <li>Juryn läggs in som personer med roll, bakgrund och vad de letar efter, och med ett intresse 0–3 per kriterium. Träffen per person räknas som den viktade träffen men med personens intresse som vikt.</li>
       <li>Ge underlaget till Claude, så uppdateras filerna och sidan.</li>
     </ul>
   </details>
@@ -165,6 +182,32 @@ dash.calc('grupper', {
   },
 });
 
+dash.calc('jurytraff', {
+  title: 'Träff per jurymedlem och lösning',
+  description: 'Poängen viktade med varje jurymedlems intresse 0–3 per kriterium: summan av poäng × intresse delat med summan av 5 × intresse, i procent. Risk är kriteriet som kostar mest för den personen.',
+  inputs: ['rader', 'jury', 'jury_intresse'],
+  fn: (rader, jury, intresse) => {
+    const sols = [...new Set(rader.map((r) => r.losning))];
+    const out = [];
+    for (const j of jury) {
+      const mine = intresse.filter((x) => x.jury_id === j.id && +x.intresse > 0);
+      for (const s of sols) {
+        let got = 0, max = 0, risk = null, worst = -1;
+        for (const m of mine) {
+          const r = rader.find((x) => x.kriterium_id === m.kriterium_id && x.losning === s);
+          if (!r) continue;
+          const w = +m.intresse;
+          got += r.poang * w; max += 5 * w;
+          const loss = (5 - r.poang) * w;
+          if (loss > worst) { worst = loss; risk = r.kriterium; }
+        }
+        out.push({ jury_id: j.id, namn: j.namn, losning: s, procent: max ? Math.round((got / max) * 100) : 0, risk: worst > 0 ? risk : '' });
+      }
+    }
+    return out;
+  },
+});
+
 dash.calc('ledare', {
   title: 'Lösningen med högst träff',
   description: 'Den lösning som har högst viktad träff.',
@@ -182,7 +225,49 @@ dash.calc('ledare', {
   const names = () => (dash.data('traff').data || []).map((t) => t.losning);
   const color = (name) => { const i = names().indexOf(name); return dash.colors[(i < 0 ? 0 : i) % dash.colors.length]; };
   const selected = () => { const n = names(); if (!n.includes(window.bf.sel)) window.bf.sel = n[0] || null; return window.bf.sel; };
-  const choose = (name) => { window.bf.sel = name; ['tiles', 'legend', 'radar', 'luckor', 'rows', 'valt', 'valj'].forEach((d) => dash.draw(d)); };
+  const choose = (name) => { window.bf.sel = name; ['tiles', 'legend', 'radar', 'luckor', 'rows', 'valt', 'valj', 'jury'].forEach((d) => dash.draw(d)); };
+
+  dash.draw('jury', (el) => {
+    el.replaceChildren();
+    const msg = (t) => { const p = document.createElement('p'); p.className = 'bf-muted'; p.textContent = t; el.append(p); };
+    if (!ok('jury', 'jurytraff', 'traff')) {
+      msg(dash.data('jury').status === 'error' ? 'Juryn kunde inte läsas in.' : '—'); return;
+    }
+    const jury = dash.data('jury').data;
+    if (!jury.length) { msg('Ingen jury inlagd än. Lägg till personer och deras intressen per kriterium.'); return; }
+    const jt = dash.data('jurytraff').data;
+    const cur = selected();
+    for (const j of jury) {
+      const card = document.createElement('div'); card.className = 'bf-person';
+      const nm = document.createElement('div'); nm.className = 'nm';
+      const b = document.createElement('b'); b.textContent = j.namn;
+      const tag = document.createElement('span'); tag.className = 'bf-tag' + (j.sakerhet === 'Bekräftat' ? ' ok' : ''); tag.textContent = j.sakerhet || 'Tolkning';
+      nm.append(b, tag);
+      const roll = document.createElement('div'); roll.className = 'roll'; roll.textContent = j.roll;
+      const bg = document.createElement('div'); bg.className = 'bg'; bg.textContent = j.bakgrund;
+      const look = document.createElement('div'); look.className = 'look'; look.textContent = 'Letar efter: ' + j.letar_efter;
+      const g = document.createElement('div'); g.className = 'bf-grp';
+      let riskRow = null;
+      for (const r of jt.filter((x) => x.jury_id === j.id)) {
+        const c = color(r.losning);
+        const l = document.createElement('span'); l.textContent = r.losning;
+        const bar = document.createElement('div'); bar.className = 'bar';
+        const fill = document.createElement('span'); fill.style.width = r.procent + '%'; fill.style.background = c; bar.append(fill);
+        const val = document.createElement('span'); val.className = 'v'; val.textContent = String(r.procent);
+        val.dataset.source = 'jurytraff'; val.dataset.field = 'procent'; val.dataset.where = 'jury_id=' + enc(r.jury_id) + '&losning=' + enc(r.losning);
+        if (r.losning === cur) { l.style.color = 'var(--color-fg)'; riskRow = r; }
+        g.append(l, bar, val);
+      }
+      card.append(nm, roll, bg, look, g);
+      if (riskRow && riskRow.risk) {
+        const risk = document.createElement('div'); risk.className = 'risk';
+        const rb = document.createElement('b'); rb.textContent = riskRow.risk;
+        risk.append(document.createTextNode('Största risk för ' + cur + ': '), rb);
+        card.append(risk);
+      }
+      el.append(card);
+    }
+  });
   window.bf.choose = choose;
 
   dash.draw('ledare-namn', (el) => {
@@ -283,7 +368,7 @@ dash.calc('ledare', {
     if (!N) return;
     const W = Math.max(280, el.clientWidth || 480);
     const compact = W < 520;
-    const labelPad = compact ? 28 : 78;
+    const labelPad = compact ? 40 : 96;
     const H = Math.min(W, compact ? W : 560);
     const R = Math.min(W, H) / 2 - labelPad;
     const cx = W / 2, cy = H / 2;
