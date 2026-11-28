@@ -322,7 +322,8 @@ function render() {
       el('div', { class: 'next' },
         el('div', {}, el('b', { text: 'Kriterier' }), document.createTextNode('Ur briefen, inspelningarna och anteckningarna, med vikt och citat.')),
         el('div', {}, el('b', { text: 'Personas' }), document.createTextNode('Juryn med intresse per kriterium och hur säkert det är.')),
-        el('div', {}, el('b', { text: 'Poäng' }), document.createTextNode('Varje lösning mot varje kriterium, i spindeldiagrammet.'))));
+        el('div', {}, el('b', { text: 'Poäng' }), document.createTextNode('Varje lösning mot varje kriterium, i spindeldiagrammet.'))),
+      el('p', { class: 'muted', text: 'Bedömningen följer konsultmetodik: låsta kriterier före poäng, plan skild från belägg, slutsatser som inte är säkrare än underlaget och nästa steg med stoppregel. Se AGENTS.md för vilken metod som gäller när.' }));
   }
   const back = state.step > 0 ? el('button', { type: 'button', class: 'btn', text: '← ' + STEPS[state.step - 1].title, onclick: () => go(state.step - 1) }) : el('span');
   const fwd = state.step < STEPS.length - 1 ? el('button', { type: 'button', class: 'btn primary', text: STEPS[state.step + 1].title + ' →', onclick: () => go(state.step + 1) }) : null;

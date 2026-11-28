@@ -8,7 +8,49 @@ Ett enkelt sätt att se hur väl en lösning träffar en brief och de människor
 - **Kriterier och personas:** bara det uppdragsgivaren och juryn faktiskt har sagt blir kriterier, och juryn beskrivs som personas med vad de bryr sig om.
 - **Saklig bedömning:** varje poäng har ett spann, ett evidensläge och ett belägg. Regler som körs på datan säger emot när en favorit vilar på planer i stället för det som finns.
 - **Vidare:** luckorna blir konkreta steg med ägare och stoppregel, sorterade efter vad de faktiskt flyttar.
+- **Konsultmetodik i grunden:** optionsjämförelse, hypotesdriven problemlösning, "so what" och sifferkontroll. Det är det som skiljer det från ett AI-verktyg som håller med.
 - **AI-agnostiskt:** bygger på vanliga konsultmetoder för att jämföra alternativ och dra slutsatser, fungerar med vilken AI-modell eller agent som helst via `AGENTS.md`, och dashboarden körs i en vanlig webbläsare.
+
+## Byggt på konsultmetodik
+
+De flesta AI-verktyg ger ett svar som låter bra. Det här verktyget arbetar i stället som en konsult som ska kunna försvara sin bedömning inför en styrgrupp. Bedömningen följer fyra beprövade metoder, och det är de som gör att den säger emot när underlaget inte räcker.
+
+| Metod | Vad den gör i verktyget | Vad du får |
+|---|---|---|
+| **Optionsjämförelse** | Kriterier, vikter och ankare låses innan någon poäng sätts. Varje cell motiveras. Det som finns i dag jämförs som ett eget alternativ. Verktyget letar efter den vikt som skulle vända ordningen. | Ett val du kan försvara, och du ser vad som skulle ändra det. |
+| **Hypotesdriven problemlösning** | Det planerade hålls isär från det belagda. Varje poäng har ett spann. Favoriten testas mot det starkaste motargumentet. | Du vet vad som är bevisat och vad som bara är förhoppning. |
+| **Från analys till "so what"** | Slutsatsen formuleras så säkert som underlaget tillåter och inte mer. Luckor blir steg med ägare, klart-när och stoppregel. | En lista med nästa steg som går att börja på direkt. |
+| **Sifferkontroll** | Alla summor räknas om i kod från rådatan, inte från en text som en AI har skrivit. | Siffror som håller när någon granskar dem. |
+
+## Vad du får ut av det
+
+### På en hackathon
+
+Ni har en brief, en kickoff, en Discord och en jury, och några timmar på er. Verktyget visar:
+
+- vilken idé som träffar briefen och vilka i juryn den träffar,
+- hur mycket av er poäng som vilar på sådant som ännu inte är byggt,
+- vad demon måste visa för att poängen ska hålla,
+- vilka steg som flyttar mest under de sista timmarna.
+
+Ett exempel från ett test på en verklig hackathon-utmaning: favoriten fick 81 %, men 38 % av poängen gällde sådant som bara var planerat. Om planen landade lågt höll ledningen bara med 69 mot 66 % mot det som redan fanns. Det enskilt viktigaste steget var inte en ny funktion utan att filma en ny användare som klarar verktyget utan hjälp.
+
+### I ett projekt
+
+Byt juryn mot styrgruppen eller beställaren, och briefen mot uppdragsbeskrivningen. Då fungerar samma flöde för att välja lösning, leverantör eller riktning i en förstudie:
+
+- kriterierna kommer ur det beställaren faktiskt har sagt,
+- intressenterna blir personas med vad de bryr sig om,
+- dagens läge jämförs som ett eget alternativ,
+- nästa steg blir små tester med en stoppregel i stället för stora beslut.
+
+### I en pitch eller ett anbud
+
+Lägg in beställarens utvärderingskriterier och utvärderingsgruppen som personas. Saklighetskollen visar då det som utvärderarna kommer att hitta: var ni lovar mer än ni kan visa, och de starkaste skälen att välja någon annan.
+
+## Använd metoderna fullt ut
+
+Reglerna är inbyggda i verktyget och i `AGENTS.md`, så det fungerar med vilken AI-assistent som helst. Kan din assistent läsa skills, alltså mappar med en `SKILL.md`, kan du dessutom ge den en samling konsultskills, till exempel Consulting Skills Pack. `AGENTS.md` säger vilken metod som passar för vilken uppgift, så att assistenten använder rätt metod vid rätt tillfälle.
 
 ## Flödet
 
@@ -139,10 +181,6 @@ Slutsatsen på första skärmen formuleras efter det här. Den säger till exemp
 - **Säker nivå** visar samma sak räknat från läget där allt planerat landar lågt. Ett steg som gör en plan till något verifierat höjer den säkra nivån mest.
 
 Stegen sorteras på säker nivå. Det är förslag, och laget bestämmer.
-
-## Metod
-
-Reglerna bygger på vanliga metoder för att jämföra alternativ och dra slutsatser: låsta kriterier och ankare, poäng med motivering i varje cell, status quo som ett eget alternativ, vändpunkter i stället för en enda siffra, att en slutsats aldrig formuleras säkrare än underlaget tillåter, och att varje rekommendation ska ha en ägare och en stoppregel. Den som vill gå djupare kan läsa om optionsjämförelse, hypotesdriven problemlösning och att ta en analys till ett "so what".
 
 ## Dashboarden
 

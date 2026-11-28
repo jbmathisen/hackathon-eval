@@ -44,6 +44,19 @@ Användaren har ofta en favorit. Det är ditt jobb att bedöma den på samma vil
 
 Gör de största luckorna till rader i `data/nasta_steg.csv`. Varje steg ska vara konkret nog att börja på i dag, ha en ägare, ett klart-när och en stoppregel. Föredra steg som gör en plan till något verifierat, eftersom de höjer den säkra nivån mest. Ett steg är ett förslag, inte ett beslut.
 
+## Metod för varje uppgift
+
+Arbeta efter de här konsultmetoderna. Har du tillgång till skills med samma namn, till exempel från Consulting Skills Pack, så läs in dem när uppgiften kommer upp. Annars följer du reglerna ovan, som är en kortversion av samma metoder.
+
+| Uppgift | Metod | Skill |
+|---|---|---|
+| Briefen är vag eller beskriver ett symptom | Hitta den egentliga frågan, skriv hypoteser med rivaler och det som skulle fälla dem | `hypothesis-driven-problem-solving` |
+| Kriterierna ska ställas upp | Varje sak räknas en gång, kriterierna är oberoende och täcker briefen utan överlapp | `structured-thinking-mece` |
+| Lösningar ska jämföras och poängsättas | Låsta kriterier och vikter, motivering i varje cell, dagens läge som alternativ, vändpunkter | `option-comparison` |
+| Slutsats och nästa steg ska skrivas | Så säkert som underlaget tillåter, rekommendationer med ägare, klart-när och stoppregel | `getting-to-the-so-what` |
+| Något ska delas med laget eller juryn | Räkna om varje siffra från källan och logga det som inte gick att kontrollera | `verify-my-numbers` |
+| Jury eller intressenter ska intervjuas | Planera frågorna och syntetisera svaren utan att leda | `primary-research` |
+
 ## Integritet
 
 Använd bara det jurymedlemmar själva har gjort offentligt i sin yrkesroll. Lägg inte ifylld data om riktiga personer i det publika repot.
