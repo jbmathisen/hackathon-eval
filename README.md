@@ -18,6 +18,8 @@ flowchart LR
   D --> O2[Spindeldiagram]
   D --> O3[Största luckor]
   D --> O4[Träff per jurymedlem]
+  D --> O5[Saklighetskoll]
+  D --> O6[Så tar ni det vidare]
 ```
 
 0. **Börja med onboarding.** Öppna `onboarding/index.html` i en webbläsare. Den frågar efter allt underlag i sju steg, visar vad som saknas och ger ett intag att ge till Claude. Eller be Claude köra onboarding direkt, enligt `CLAUDE.md`.
@@ -45,15 +47,32 @@ Håll isär det någon har sagt och det ni tror. Märk varje persona med `sakerh
 | `vikt` | 1–3. 3 för det som sagts flera gånger eller kallats viktigast, 1 för detaljer |
 | `kalla` | Var det sades: kickoff, deck, Discord, inspelning |
 | `citat` | Ordagrant citat |
+| `ankare` | Vad 0, 3 och 5 betyder för just det här kriteriet, till exempel `0: kräver utbildning · 3: en kollega klarar det · 5: en ny person klarar det, provat` |
+| `last` | Datum då kriteriet och vikten låstes. Sätts innan någon poäng finns |
 
 ### `data/poang.csv`
 
 | Kolumn | Innehåll |
 |---|---|
 | `kriterium_id` | Id från `kriterier.csv` |
-| `losning` | Lösningens namn. Flera lösningar jämförs i samma diagram |
-| `poang` | 0–5 |
+| `losning` | Lösningens namn. Flera lösningar jämförs i samma diagram. Ta med det som finns i dag som en egen lösning |
+| `poang` | 0–5, enligt kriteriets ankare |
+| `poang_min`, `poang_max` | Lägsta och högsta rimliga poäng. Ett smalt spann betyder att ni är säkra |
+| `evidens` | `Verifierat` (mätt eller provat), `Dokumenterat` (står i kod, README eller anteckningar), `Planerat` (finns inte än) eller `Antagande` (bedömning utan underlag) |
+| `belagg` | Vad poängen vilar på: en mätning, en fil, en anteckning, eller att det saknas |
 | `motivering` | En mening om varför |
+
+### `data/nasta_steg.csv`
+
+| Kolumn | Innehåll |
+|---|---|
+| `id` | Kort id, till exempel `N1` |
+| `losning`, `kriterium_id` | Vilken lösning och vilket kriterium steget gäller |
+| `atgard` | Vad som ska göras, så konkret att någon kan börja |
+| `agare` | Vem som gör det |
+| `klart_nar` | Hur ni ser att det är klart |
+| `stoppa_om` | När ni slutar och vad ni gör i stället |
+| `poang_till`, `evidens_till` | Poängen och evidensläget om steget lyckas |
 
 ### `data/jury.csv`
 
@@ -83,14 +102,44 @@ Håll isär det någon har sagt och det ni tror. Märk varje persona med `sakerh
 
 Poängen och intressena är bedömningar, inte mätningar. Skriv vem som bedömde och när.
 
+## Saklighet: så säger verktyget inte ja till allt
+
+En AI som bedömer sitt eget lags idé tenderar att hålla med. Därför vilar bedömningen på regler som körs på datan, inte på hur övertygande en text låter. Dashboarden visar resultatet under **Saklighetskoll**.
+
+| Regel | Vad den fångar |
+|---|---|
+| **Kriterier före poäng** | Kriterier, vikter och ankare låses och dateras innan någon poäng sätts. Ändras en vikt efteråt är det en ny version, och båda rankningarna visas. |
+| **Samma grund för alla** | Om en lösning bedöms på det som är planerat och de andra på det som finns, flaggas det som plan mot verklighet. |
+| **Håller ledningen?** | Ettan räknas om med allt som bara är planerat på sin lägsta nivå och jämförs med tvåan. Är skillnaden mindre än osäkerheten i en enda poäng står det att det är för jämnt att avgöra. |
+| **Avgör vikterna?** | Verktyget söker den vikt mellan 0 och 3 som skulle vända ordningen mellan ettan och tvåan. Finns en sådan är vikten själva beslutet. |
+| **Bevisläget** | Hur stor del av poängen som är verifierad eller dokumenterad, och hur mycket som är planer och antaganden. |
+| **Juryns personas** | Hur många personas som bara bygger på roll och bakgrund. |
+| **Motivering i varje cell** | Varje poäng ska ha både motivering och belägg. |
+| **Starkaste skälen att välja något annat** | De kriterier där en annan lösning slår ettan, och de antaganden ettan vilar på. Det är motsidans argument, hämtade ur datan. |
+
+Slutsatsen på första skärmen formuleras efter det här. Den säger till exempel att ledningen håller men bara med liten marginal, i stället för att bara visa en procentsats.
+
+## Så tar ni det vidare
+
+`data/nasta_steg.csv` gör om luckorna till steg. Varje steg ska vara konkret, ha en ägare, ett klart-när och en stoppregel. Verktyget räknar ut vad varje steg flyttar:
+
+- **Träff** visar hur mycket den viktade träffen stiger om kriteriet når poängen i steget.
+- **Säker nivå** visar samma sak räknat från läget där allt planerat landar lågt. Ett steg som gör en plan till något verifierat höjer den säkra nivån mest.
+
+Stegen sorteras på säker nivå. Det är förslag, och laget bestämmer.
+
+## Metod
+
+Reglerna bygger på vanliga metoder för att jämföra alternativ och dra slutsatser: låsta kriterier och ankare, poäng med motivering i varje cell, status quo som ett eget alternativ, vändpunkter i stället för en enda siffra, att en slutsats aldrig formuleras säkrare än underlaget tillåter, och att varje rekommendation ska ha en ägare och en stoppregel. Den som vill gå djupare kan läsa om optionsjämförelse, hypotesdriven problemlösning och att ta en analys till ett "so what".
+
 ## Dashboarden
 
-`dashboard/index.html` är sidan för en Claude-dashboard (Data-typen). Den läser fyra dataset, `kriterier`, `poang`, `jury` och `jury_intresse`, och räknar resten själv. Lägg upp CSV-filerna som dataset med de namnen. Utan jury visas resten som vanligt.
+`dashboard/index.html` är sidan för en Claude-dashboard (Data-typen). Den läser fem dataset, `kriterier`, `poang`, `jury`, `jury_intresse` och `nasta_steg`, och räknar resten själv, saklighetskollen också. Lägg upp CSV-filerna som dataset med de namnen. Utan jury visas resten som vanligt.
 
 ## Mappar
 
 ```
-data/            kriterier, poäng, jury och juryns intressen
+data/            kriterier, poäng, jury, juryns intressen och nästa steg
 dashboard/       sidan som ritar diagrammen
 onboarding/      guiden som samlar in underlaget
 underlag/

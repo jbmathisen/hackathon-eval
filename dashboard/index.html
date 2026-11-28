@@ -63,6 +63,25 @@
 .bf-risk { font: inherit; font-size: var(--cds-font-size-caption); background: none; border: 0; padding: 0; text-align: left; color: var(--color-fg-muted); cursor: pointer; }
 .bf-risk b { color: var(--color-bad); font-weight: var(--cds-font-weight-medium); text-decoration: underline; text-underline-offset: 2px; }
 .bf-more { align-self: flex-start; }
+.bf-sol .rng { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.bf-rung { font-size: var(--cds-font-size-body); color: var(--color-fg-muted); }
+.bf-rung b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+.bf-link.primary { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+.bf-link .cnt { font-variant-numeric: tabular-nums; }
+.bf-ev { font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
+.bf-ev.Verifierat { color: var(--color-ok); } .bf-ev.Dokumenterat { color: var(--color-fg-muted); } .bf-ev.Planerat { color: var(--color-warn); } .bf-ev.Antagande { color: var(--color-bad); }
+.bf-check { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: 4px; }
+.bf-check .hd { display: flex; justify-content: space-between; gap: var(--cds-gap-sm); align-items: baseline; }
+.bf-check .hd b { font-weight: var(--cds-font-weight-medium); }
+.bf-check p { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.bf-st { font-size: 11px; padding: 1px 8px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
+.bf-st.OK { color: var(--color-ok); } .bf-st.Varning { color: var(--color-warn); } .bf-st.Utmaning { color: var(--color-bad); }
+.bf-step { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: 6px; }
+.bf-step .gain { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); }
+.bf-step .gain span { border-radius: 99px; padding: 1px 9px; background: var(--color-panel); border: 1px solid var(--color-border-line); font-variant-numeric: tabular-nums; }
+.bf-step dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px var(--cds-gap-md); margin: 0; font-size: var(--cds-font-size-caption); }
+.bf-step dt { color: var(--color-fg-muted); }
+.bf-step dd { margin: 0; }
 .bf-take:focus-visible, .bf-sol:focus-visible, .bf-link:focus-visible, .bf-close:focus-visible, .bf-risk:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
 </style>
 
@@ -73,6 +92,12 @@
     <header id="sammanfattning" style="display:flex;flex-direction:column;gap:var(--cds-gap-sm)">
       <span class="bf-label">Briefträff</span>
       <p class="bf-verdict"><b data-draw="ledare-namn" data-source="ledare" data-field="losning" data-row="0" class="dash-skeleton">—</b> träffar briefen till <span data-draw="ledare-pct" data-source="ledare" data-field="procent" data-row="0" class="dash-skeleton">—</span> %. Största risken i juryn är <span data-draw="ledare-risk" data-source="ledare" data-field="juryrisk" data-row="0" class="dash-skeleton">—</span>.</p>
+      <p class="bf-rung" id="hall">
+        <span data-rung="klar" hidden>Ledningen håller även om allt som bara är planerat landar på sin lägsta nivå.</span>
+        <span data-rung="tunn" hidden>Ledningen håller om allt planerat landar lågt, men bara med <b data-draw="rung-low" data-source="saklighet" data-field="ledare_planlag" data-row="0">—</b> mot <b data-draw="rung-run" data-source="saklighet" data-field="tvaan_procent" data-row="0">—</b> %. Det är mindre än osäkerheten i en enda poäng.</span>
+        <span data-rung="plan" hidden>Men bara om planen håller: landar det planerade lågt blir det <b data-draw="rung-low" data-source="saklighet" data-field="ledare_planlag" data-row="0">—</b> mot <b data-draw="rung-run" data-source="saklighet" data-field="tvaan_procent" data-row="0">—</b> % för tvåan.</span>
+        <span data-rung="jamnt" hidden>Men skillnaden är mindre än osäkerheten i en enda poäng, så det är för jämnt att avgöra.</span>
+      </p>
     </header>
 
     <section id="losningar" aria-label="Lösningar">
@@ -84,11 +109,13 @@
     </section>
 
     <div class="bf-links" id="fordjupning">
+      <button type="button" class="bf-link primary" data-open="vidare">Så tar ni det vidare</button>
+      <button type="button" class="bf-link" data-open="saklighet">Saklighetskoll · <span class="cnt" data-draw="flaggor" data-source="kontroller">—</span></button>
       <button type="button" class="bf-link" data-open="alla">Alla kriterier</button>
       <button type="button" class="bf-link" data-open="juryn">Juryn</button>
       <button type="button" class="bf-link" data-open="metod">Så räknas det</button>
     </div>
-    <p class="bf-muted">Poängen 0–5 är en bedömning, inte en mätning. Klicka på en slutsats eller en punkt i diagrammet för motiveringen.</p>
+    <p class="bf-muted">Poängen 0–5 är en bedömning, inte en mätning. Varje poäng har ett spann och ett evidensläge. Klicka på en slutsats eller en punkt i diagrammet för motiveringen.</p>
   </div>
 
   <section id="spindel" aria-label="Träff per kriterium" style="display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0">
@@ -98,7 +125,7 @@
 
 </div>
 
-<aside class="bf-panel" id="panel" aria-label="Motivering och underlag" data-draw="panel" data-source="rader jurytraff jury jury_intresse"></aside>
+<aside class="bf-panel" id="panel" aria-label="Motivering och underlag" data-draw="panel" data-source="rader jurytraff jury jury_intresse kontroller steg"></aside>
 </div>
 
 <script>
@@ -106,29 +133,36 @@ window.bf = window.bf || { sel: null, panel: null, deep: false };
 
 dash.calc('rader', {
   title: 'Poäng per kriterium',
-  description: 'Varje bedömning med kriteriets namn och vikt, och hur mycket viktad poäng som saknas till fullt (tapp).',
+  description: 'Varje bedömning med kriteriets namn och vikt, lägsta och högsta rimliga poäng, evidensläge, och hur mycket viktad poäng som saknas till fullt (tapp).',
   inputs: ['kriterier', 'poang'],
   fn: (kriterier, poang) => {
     const order = new Map(kriterier.map((k, i) => [k.id, i]));
     const byId = new Map(kriterier.map((k) => [k.id, k]));
     return poang.filter((p) => byId.has(p.kriterium_id)).map((p) => {
       const k = byId.get(p.kriterium_id); const vikt = +k.vikt, score = +p.poang;
-      return { kriterium_id: p.kriterium_id, losning: p.losning, kriterium: k.kriterium, grupp: k.grupp, vikt, kalla: k.kalla, citat: k.citat, poang: score, motivering: p.motivering, tapp: (5 - score) * vikt, ordning: order.get(p.kriterium_id) };
+      const lo = p.poang_min === undefined || p.poang_min === null || p.poang_min === '' ? score : +p.poang_min;
+      const hi = p.poang_max === undefined || p.poang_max === null || p.poang_max === '' ? score : +p.poang_max;
+      return { kriterium_id: p.kriterium_id, losning: p.losning, kriterium: k.kriterium, grupp: k.grupp, vikt, kalla: k.kalla, citat: k.citat, ankare: k.ankare || '', poang: score, poang_min: lo, poang_max: hi, evidens: p.evidens || 'Antagande', belagg: p.belagg || '', motivering: p.motivering, tapp: (5 - score) * vikt, ordning: order.get(p.kriterium_id) };
     });
   },
 });
 
 dash.calc('traff', {
   title: 'Viktad träff per lösning',
-  description: 'Summan av poäng × vikt delat med summan av 5 × vikt, i procent.',
+  description: 'Summan av poäng × vikt delat med summan av 5 × vikt, i procent. Spannet använder lägsta och högsta rimliga poäng. Planerat lågt räknar bara de planerade poängen på sin lägsta nivå. Andelarna är delar av lösningens viktade poäng.',
   inputs: ['rader'],
   fn: (rader) => {
     const out = [], idx = new Map();
     for (const r of rader) {
       if (!idx.has(r.losning)) { idx.set(r.losning, out.length); out.push({ losning: r.losning, viktat: 0, max: 0 }); }
       const o = out[idx.get(r.losning)]; o.viktat += r.poang * r.vikt; o.max += 5 * r.vikt;
+      o.lo = (o.lo || 0) + r.poang_min * r.vikt; o.hi = (o.hi || 0) + r.poang_max * r.vikt;
+      o.planlag = (o.planlag || 0) + (r.evidens === 'Planerat' ? r.poang_min : r.poang) * r.vikt;
+      o.planerat = (o.planerat || 0) + (r.evidens === 'Planerat' ? r.poang * r.vikt : 0);
+      o.belagt = (o.belagt || 0) + (r.evidens === 'Verifierat' || r.evidens === 'Dokumenterat' ? r.poang * r.vikt : 0);
     }
-    return out.map((o) => ({ ...o, procent: o.max ? Math.round((o.viktat / o.max) * 100) : 0 }));
+    const pc = (v, m) => (m ? Math.round((v / m) * 100) : 0);
+    return out.map((o) => ({ losning: o.losning, viktat: o.viktat, max: o.max, procent: pc(o.viktat, o.max), procent_min: pc(o.lo, o.max), procent_max: pc(o.hi, o.max), procent_planlag: pc(o.planlag, o.max), planerat_andel: pc(o.planerat, o.viktat), belagt_andel: pc(o.belagt, o.viktat), viktat_planlag: o.planlag }));
   },
 });
 
@@ -178,6 +212,76 @@ dash.calc('insikter', {
   },
 });
 
+dash.calc('saklighet', {
+  title: 'Håller ledningen?',
+  description: 'Jämför ettan och tvåan. Största svängen är den största enskilda poängosäkerheten (högsta − lägsta) × vikt hos de två. Nivå: jämnt om skillnaden är mindre än den svängen, plan om ettan med planerat lågt inte slår tvåan, tunn om den slår tvåan med mindre än svängen, annars klar. Vikter: det kriterium vars vikt inom 0–3 vänder ordningen.',
+  inputs: ['traff', 'rader'],
+  fn: (traff, rader) => {
+    if (traff.length < 2) return [];
+    const s = traff.slice().sort((a, b) => b.viktat - a.viktat); const A = s[0], B = s[1];
+    const of = (n) => rader.filter((r) => r.losning === n);
+    const swing = Math.max(0, ...of(A.losning).concat(of(B.losning)).map((r) => (r.poang_max - r.poang_min) * r.vikt));
+    const gap = A.viktat - B.viktat;
+    let niva = 'klar';
+    if (gap < swing) niva = 'jamnt';
+    else if (A.viktat_planlag <= B.viktat) niva = 'plan';
+    else if (A.viktat_planlag - B.viktat < swing) niva = 'tunn';
+    let vander = '', vander_vikt = null;
+    for (const ra of of(A.losning)) {
+      const rb = of(B.losning).find((x) => x.kriterium_id === ra.kriterium_id); if (!rb || ra.poang === rb.poang) continue;
+      const w = ra.vikt - gap / (ra.poang - rb.poang);
+      if (w >= 0 && w <= 3 && (vander_vikt === null || Math.abs(w - ra.vikt) < Math.abs(vander_vikt - ra.vikt))) { vander = ra.kriterium; vander_vikt = Math.round(w * 10) / 10; }
+    }
+    return [{ ledare: A.losning, tvaan: B.losning, skillnad: Math.round((gap / A.max) * 100), storsta_svang: Math.round((swing / A.max) * 100), ledare_planlag: A.procent_planlag, tvaan_procent: B.procent, niva, vander, vander_vikt }];
+  },
+});
+
+dash.calc('kontroller', {
+  title: 'Saklighetskoll',
+  description: 'Regler som körs på datan, inte bedömningar: samma grund för alla, om ledningen håller, om vikterna avgör, bevisläget, juryns personas, motiveringar och de starkaste skälen att välja något annat.',
+  inputs: ['traff', 'rader', 'saklighet', 'jury'],
+  fn: (traff, rader, saklighet, jury) => {
+    const out = []; const S = saklighet[0]; if (!S) return out;
+    const L = traff.find((t) => t.losning === S.ledare);
+    const others = traff.filter((t) => t.losning !== S.ledare);
+    const flat = others.filter((t) => t.planerat_andel === 0);
+    if (L.planerat_andel > 0 && flat.length) out.push({ id: 'grund', titel: 'Samma grund för alla', status: 'Varning', text: `${L.planerat_andel} % av poängen för ${L.losning} gäller sådant som bara är planerat, medan ${flat.map((t) => t.losning).join(' och ')} bedöms på det som finns. Det är plan mot verklighet.` });
+    else out.push({ id: 'grund', titel: 'Samma grund för alla', status: 'OK', text: 'Alla lösningar bedöms på samma slags underlag.' });
+    const nivaText = { klar: `Ledningen håller även om allt planerat landar lågt (${S.ledare_planlag} mot ${S.tvaan_procent} %).`, tunn: `Ledningen håller om allt planerat landar lågt, men bara med ${S.ledare_planlag} mot ${S.tvaan_procent} %. Det är mindre än den största enskilda osäkerheten (${S.storsta_svang} procentenheter).`, plan: `Landar det planerade lågt blir det ${S.ledare_planlag} mot ${S.tvaan_procent} % för ${S.tvaan}. Ledningen bygger på planen.`, jamnt: `Skillnaden (${S.skillnad} procentenheter) är mindre än osäkerheten i en enda poäng (${S.storsta_svang}). För jämnt att avgöra.` };
+    out.push({ id: 'haller', titel: `Håller ledningen mot ${S.tvaan}?`, status: S.niva === 'klar' ? 'OK' : 'Varning', text: nivaText[S.niva] });
+    out.push({ id: 'vikter', titel: 'Avgör vikterna?', status: S.vander ? 'Varning' : 'OK', text: S.vander ? `Ordningen mellan ${S.ledare} och ${S.tvaan} vänder om vikten för "${S.vander}" sätts till ${S.vander_vikt}. Då är vikten beslutet.` : `Ingen vikt mellan 0 och 3 på något enskilt kriterium vänder ordningen mellan ${S.ledare} och ${S.tvaan}.` });
+    out.push({ id: 'belagt', titel: 'Bevisläget', status: L.belagt_andel >= 60 ? 'OK' : 'Varning', text: `${L.belagt_andel} % av poängen för ${L.losning} är belagda, alltså verifierade eller dokumenterade. Resten är planer eller antaganden.` });
+    if (jury.length) { const tol = jury.filter((j) => (j.sakerhet || 'Tolkning') === 'Tolkning').length; out.push({ id: 'jury', titel: 'Juryns personas', status: tol > jury.length / 2 ? 'Varning' : 'OK', text: `${tol} av ${jury.length} personas bygger bara på roll och bakgrund. Träffen per jurymedlem är lika säker som de.` }); }
+    const tom = rader.filter((r) => !r.belagg || !r.motivering).length;
+    out.push({ id: 'motivering', titel: 'Motivering och belägg i varje cell', status: tom ? 'Varning' : 'OK', text: tom ? `${tom} bedömningar saknar motivering eller belägg.` : 'Varje poäng har en motivering och ett belägg.' });
+    const mine = rader.filter((r) => r.losning === S.ledare);
+    const beats = [];
+    for (const m of mine) for (const o of rader.filter((r) => r.kriterium_id === m.kriterium_id && r.losning !== S.ledare && r.poang > m.poang)) beats.push({ k: m.kriterium, o: o.losning, d: (o.poang - m.poang) * m.vikt, a: o.poang, b: m.poang });
+    beats.sort((x, y) => y.d - x.d);
+    const reasons = [];
+    if (L.planerat_andel > 0) reasons.push(`${L.planerat_andel} % av poängen gäller sådant som inte är byggt än.`);
+    beats.slice(0, 1).forEach((x) => reasons.push(`${x.o} får ${x.a} mot ${x.b} på "${x.k}".`));
+    const ant = mine.filter((r) => r.evidens === 'Antagande').map((r) => r.kriterium);
+    if (ant.length) reasons.push(`${ant.join(', ')} är antaganden utan extern reaktion.`);
+    out.push({ id: 'motsida', titel: 'Starkaste skälen att välja något annat', status: 'Utmaning', text: reasons.slice(0, 3).join(' ') || 'Inga hittades i datan.' });
+    return out;
+  },
+});
+
+dash.calc('steg', {
+  title: 'Nästa steg och vad de flyttar',
+  description: 'Varje steg med ägare, klart-när och stoppregel. Effekt på träff: om kriteriet når poängen i steget. Effekt på säker nivå: samma sak, mätt mot läget där allt planerat landar lågt.',
+  inputs: ['nasta_steg', 'rader', 'traff'],
+  fn: (steg, rader, traff) => steg.map((n) => {
+    const t = traff.find((x) => x.losning === n.losning); const mine = rader.filter((r) => r.losning === n.losning);
+    const r = mine.find((x) => x.kriterium_id === n.kriterium_id);
+    if (!t || !r) return { ...n, kriterium: r ? r.kriterium : n.kriterium_id, poang_fran: r ? r.poang : null, effekt_traff: 0, effekt_saker: 0 };
+    const till = +n.poang_till; const base = r.evidens === 'Planerat' ? r.poang_min : r.poang;
+    return { id: n.id, losning: n.losning, kriterium_id: n.kriterium_id, kriterium: r.kriterium, atgard: n.atgard, agare: n.agare, klart_nar: n.klart_nar, stoppa_om: n.stoppa_om, poang_fran: r.poang, poang_till: till,
+      effekt_traff: Math.round(((till - r.poang) * r.vikt / t.max) * 1000) / 10, effekt_saker: Math.round(((till - base) * r.vikt / t.max) * 1000) / 10 };
+  }).sort((a, b) => b.effekt_saker - a.effekt_saker || b.effekt_traff - a.effekt_traff),
+});
+
 dash.calc('ledare', {
   title: 'Lösningen med högst träff',
   description: 'Den lösning som har högst viktad träff, med dess största risk i juryn.',
@@ -211,6 +315,14 @@ dash.calc('ledare', {
   document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => openPanel({ mode: b.getAttribute('data-open') })));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && window.bf.panel) { window.bf.panel = null; dash.draw('panel'); dash.draw('takes'); } });
 
+  dash.onData(() => {
+    const s = dash.data('saklighet'); const niva = s.status === 'ok' && s.data[0] ? s.data[0].niva : null;
+    document.querySelectorAll('[data-rung]').forEach((e) => { e.hidden = e.getAttribute('data-rung') !== niva; });
+  });
+  dash.draw('rung-low', (el) => { const s = dash.data('saklighet'); el.textContent = s.status === 'ok' && s.data[0] ? String(s.data[0].ledare_planlag) : '—'; });
+  dash.draw('rung-run', (el) => { const s = dash.data('saklighet'); el.textContent = s.status === 'ok' && s.data[0] ? String(s.data[0].tvaan_procent) : '—'; });
+  dash.draw('flaggor', (el) => { const k = dash.data('kontroller'); el.textContent = k.status === 'ok' ? `${k.data.filter((x) => x.status !== 'OK').length} att se över` : '—'; });
+
   dash.draw('ledare-namn', (el) => { unskel(el, 'ledare'); const d = dash.data('ledare'); el.textContent = d.status === 'ok' && d.data[0] ? d.data[0].losning : '—'; });
   dash.draw('ledare-pct', (el) => { unskel(el, 'ledare'); const d = dash.data('ledare'); el.textContent = d.status === 'ok' && d.data[0] ? String(d.data[0].procent) : '—'; });
   dash.draw('ledare-risk', (el) => { unskel(el, 'ledare'); const d = dash.data('ledare'); el.textContent = d.status === 'ok' && d.data[0] && d.data[0].juryrisk ? d.data[0].juryrisk.toLowerCase() : '—'; });
@@ -223,7 +335,8 @@ dash.calc('ledare', {
       const c = color(t.losning);
       const big = h('span', { class: 'big' }, mark(h('span', { text: String(t.procent) }), 'traff', 'procent', 'losning=' + enc(t.losning)), document.createTextNode(' %'));
       const b = h('button', { type: 'button', class: 'bf-sol', 'aria-pressed': String(t.losning === cur), onclick: () => choose(t.losning) },
-        h('span', { class: 'nm' }, h('span', { class: 'bf-swatch', style: 'background:' + c }), h('span', { text: t.losning })), big);
+        h('span', { class: 'nm' }, h('span', { class: 'bf-swatch', style: 'background:' + c }), h('span', { text: t.losning })), big,
+        h('span', { class: 'rng' }, document.createTextNode('spann '), mark(h('span', { text: String(t.procent_min) }), 'traff', 'procent_min', 'losning=' + enc(t.losning)), document.createTextNode('–'), mark(h('span', { text: String(t.procent_max) }), 'traff', 'procent_max', 'losning=' + enc(t.losning)), document.createTextNode(' · planerat '), mark(h('span', { text: String(t.planerat_andel) }), 'traff', 'planerat_andel', 'losning=' + enc(t.losning)), document.createTextNode(' %')));
       b.style.setProperty('--bf-c', c);
       el.append(b);
     }
@@ -248,6 +361,7 @@ dash.calc('ledare', {
   dash.draw('legend', (el) => {
     el.replaceChildren(); const cur = selected();
     for (const n of names()) el.append(h('span', { style: n === cur ? 'color:var(--color-fg)' : '' }, h('span', { class: 'bf-swatch', style: 'background:' + color(n) }), document.createTextNode(n)));
+    if (cur) el.append(h('span', { text: 'Streckat: lägsta rimliga poäng för ' + cur }));
   });
 
   function wrapWords(text, max) { const out = []; let line = ''; for (const w of text.split(' ')) { if ((line + ' ' + w).trim().length > max && line) { out.push(line); line = w; } else line = (line + ' ' + w).trim(); } if (line) out.push(line); return out; }
@@ -280,6 +394,8 @@ dash.calc('ledare', {
       const vals = krit.map((k) => { const r = rader.find((x) => x.kriterium_id === k.id && x.losning === s); return r ? r.poang : 0; });
       g.append('polygon').attr('points', vals.map((v, i) => pt(i, v).join(',')).join(' ')).style('fill', c).style('fill-opacity', isSel ? 0.18 : 0.04).style('stroke', c).style('stroke-width', isSel ? 2.5 : 1.2).style('stroke-opacity', isSel ? 1 : 0.55);
       if (!isSel) continue;
+      const mins = krit.map((k) => { const r = rader.find((x) => x.kriterium_id === k.id && x.losning === s); return r ? r.poang_min : 0; });
+      g.append('polygon').attr('points', mins.map((v, i) => pt(i, v).join(',')).join(' ')).style('fill', 'none').style('stroke', c).style('stroke-width', 1.2).style('stroke-dasharray', '4 3');
       krit.forEach((k, i) => {
         const r = rader.find((x) => x.kriterium_id === k.id && x.losning === s); const [x, y] = pt(i, vals[i]);
         g.append('circle').attr('cx', x).attr('cy', y).attr('r', 4.5).style('fill', c).style('stroke', 'var(--color-bg)').style('stroke-width', 1.5);
@@ -304,9 +420,13 @@ dash.calc('ledare', {
       h('span', { class: 'bf-label', text: 'Motivering · ' + cur }),
       h('h2', { text: r.kriterium }),
       h('p', { class: 'bf-score' }, mark(h('span', { text: String(r.poang) }), 'rader', 'poang', w), document.createTextNode(' av 5')),
+      h('p', { class: 'bf-muted' }, h('span', { class: 'bf-ev ' + r.evidens, text: r.evidens }), document.createTextNode('  rimligt spann '), mark(h('span', { text: String(r.poang_min) }), 'rader', 'poang_min', w), document.createTextNode('–'), mark(h('span', { text: String(r.poang_max) }), 'rader', 'poang_max', w)),
       h('p', { text: r.motivering }),
+      r.belagg ? h('p', { class: 'bf-muted', text: 'Belägg: ' + r.belagg }) : null,
       h('p', { class: 'bf-quote', text: '"' + r.citat + '"' }),
+      r.ankare ? h('p', { class: 'bf-muted', text: 'Skala: ' + r.ankare }) : null,
       h('p', { class: 'bf-muted' }, document.createTextNode(r.kalla + ' · vikt '), mark(h('span', { text: String(r.vikt) }), 'rader', 'vikt', w), document.createTextNode(' · ' + r.grupp)));
+    if (ok('steg')) { const st = dash.data('steg').data.find((x) => x.kriterium_id === id && x.losning === cur); if (st) body.append(h('button', { type: 'button', class: 'bf-link', onclick: () => openPanel({ mode: 'vidare' }) }, document.createTextNode('Nästa steg: ' + st.atgard + ' →'))); }
     if (!window.bf.deep) { body.append(h('button', { type: 'button', class: 'bf-link bf-more', text: 'Visa underlaget', onclick: () => { window.bf.deep = true; dash.draw('panel'); } })); return; }
     body.append(h('span', { class: 'bf-label', text: 'Underlag · alla lösningar' }));
     const tb = h('tbody');
@@ -331,10 +451,10 @@ dash.calc('ledare', {
     body.append(h('span', { class: 'bf-label', text: 'Underlag · ' + cur }), h('h2', { text: 'Alla kriterier' }), h('p', { class: 'bf-muted', text: 'Klicka på en rad för motiveringen.' }));
     const tb = h('tbody');
     dash.data('rader').data.filter((r) => r.losning === cur).sort((a, b) => a.ordning - b.ordning).forEach((r) => {
-      const tr = h('tr', { class: 'go', onclick: () => openPanel({ mode: 'kriterium', id: r.kriterium_id, from: 'alla' }) }, h('td', { text: r.kriterium }), h('td', { class: 'n', text: String(r.vikt) }), h('td', { class: 'n', text: String(r.poang) }), h('td', { class: 'n', text: String(r.tapp) }));
+      const tr = h('tr', { class: 'go', onclick: () => openPanel({ mode: 'kriterium', id: r.kriterium_id, from: 'alla' }) }, h('td', { text: r.kriterium }), h('td', { class: 'n', text: String(r.vikt) }), h('td', { class: 'n', text: String(r.poang) }), h('td', { class: 'n', text: String(r.tapp) }), h('td', {}, h('span', { class: 'bf-ev ' + r.evidens, text: r.evidens })));
       tr.dataset.key = enc(r.kriterium_id) + ',' + enc(r.losning); tb.append(tr);
     });
-    const table = h('table', {}, h('thead', {}, h('tr', {}, h('th', { 'data-field': 'kriterium', text: 'Kriterium' }), h('th', { 'data-field': 'vikt', text: 'Vikt' }), h('th', { 'data-field': 'poang', text: 'Poäng' }), h('th', { 'data-field': 'tapp', text: 'Tapp' }))), tb);
+    const table = h('table', {}, h('thead', {}, h('tr', {}, h('th', { 'data-field': 'kriterium', text: 'Kriterium' }), h('th', { 'data-field': 'vikt', text: 'Vikt' }), h('th', { 'data-field': 'poang', text: 'Poäng' }), h('th', { 'data-field': 'tapp', text: 'Tapp' }), h('th', { 'data-field': 'evidens', text: 'Evidens' }))), tb);
     table.dataset.source = 'rader'; table.dataset.rowKey = 'kriterium_id,losning';
     body.append(h('div', { class: 'bf-tbl' }, table), h('p', { class: 'bf-muted', text: 'Tapp är (5 − poäng) × vikt.' }));
   }
@@ -362,11 +482,40 @@ dash.calc('ledare', {
     }
   }
 
+  function panelVidare(body) {
+    const cur = selected();
+    body.append(h('span', { class: 'bf-label', text: 'Nästa steg · ' + cur }), h('h2', { text: 'Så tar ni det vidare' }),
+      h('p', { class: 'bf-muted', text: 'Sorterat på hur mycket varje steg höjer den säkra nivån, alltså träffen när allt planerat landar lågt. Varje steg har en ägare, ett klart-när och en stoppregel. Det här är förslag, laget beslutar.' }));
+    if (!ok('steg')) { body.append(h('p', { class: 'bf-muted', text: '—' })); return; }
+    const steps = dash.data('steg').data.filter((s) => s.losning === cur);
+    if (!steps.length) { body.append(h('p', { class: 'bf-muted', text: 'Inga steg inlagda för den här lösningen.' })); return; }
+    for (const s of steps) {
+      const w = 'id=' + enc(s.id);
+      const card = h('div', { class: 'bf-step' },
+        h('b', { text: s.atgard }),
+        h('div', { class: 'gain' },
+          h('span', {}, document.createTextNode(s.kriterium + ' '), mark(h('b', { text: String(s.poang_fran) }), 'steg', 'poang_fran', w), document.createTextNode(' → '), mark(h('b', { text: String(s.poang_till) }), 'steg', 'poang_till', w)),
+          h('span', {}, document.createTextNode('träff +'), mark(h('b', { text: String(s.effekt_traff) }), 'steg', 'effekt_traff', w)),
+          h('span', {}, document.createTextNode('säker nivå +'), mark(h('b', { text: String(s.effekt_saker) }), 'steg', 'effekt_saker', w))),
+        h('dl', {}, h('dt', { text: 'Ägare' }), h('dd', { text: s.agare }), h('dt', { text: 'Klart när' }), h('dd', { text: s.klart_nar }), h('dt', { text: 'Stoppa om' }), h('dd', { text: s.stoppa_om })),
+        h('button', { type: 'button', class: 'bf-risk', onclick: () => openPanel({ mode: 'kriterium', id: s.kriterium_id, from: 'vidare' }) }, document.createTextNode('Se motiveringen för '), h('b', { text: s.kriterium })));
+      body.append(card);
+    }
+  }
+
+  function panelSaklighet(body) {
+    body.append(h('span', { class: 'bf-label', text: 'Saklighetskoll' }), h('h2', { text: 'Håller bedömningen?' }),
+      h('p', { class: 'bf-muted', text: 'Reglerna körs på datan varje gång den ändras. De letar efter det som får en bedömning att se bättre ut än underlaget: plan mot verklighet, en ledning som vilar på osäkra poäng, vikter som avgör och personas som bara är gissningar.' }));
+    if (!ok('kontroller')) { body.append(h('p', { class: 'bf-muted', text: '—' })); return; }
+    for (const c of dash.data('kontroller').data) body.append(h('div', { class: 'bf-check' }, h('div', { class: 'hd' }, h('b', { text: c.titel }), h('span', { class: 'bf-st ' + c.status, text: c.status })), h('p', { text: c.text })));
+  }
+
   function panelMetod(body) {
     body.append(h('span', { class: 'bf-label', text: 'Metod' }), h('h2', { text: 'Så räknas det' }),
       h('p', { text: 'Varje kriterium kommer ur det uppdragsgivaren eller juryn har sagt och har en vikt från 1 till 3. Varje lösning får 0–5 poäng per kriterium, med en motivering.' }),
       h('p', { text: 'Viktad träff är summan av poäng × vikt delat med summan av 5 × vikt. Träff per jurymedlem räknas likadant, med personens intresse som vikt.' }),
       h('p', { text: 'Starkast är högst poäng. Svagast är störst tapp, (5 − poäng) × vikt. Största risk i juryn är det kriterium som flest jurymedlemmar har som sin största risk.' }),
+      h('p', { text: 'Varje poäng har ett rimligt spann och ett evidensläge: Verifierat (mätt eller provat), Dokumenterat (står i kod eller anteckningar), Planerat (finns inte än) eller Antagande (bedömning utan underlag). Kriterier och vikter låses innan poängen sätts.' }),
       h('p', { class: 'bf-muted', text: 'Nytt underlag, som inspelningar, anteckningar eller jury-intel, ges till Claude. Då uppdateras kriterier, personas och poäng.' }));
   }
 
@@ -382,6 +531,8 @@ dash.calc('ledare', {
     if (p.mode === 'kriterium') panelKriterium(el, p.id);
     else if (p.mode === 'alla') panelAlla(el);
     else if (p.mode === 'juryn') panelJuryn(el);
+    else if (p.mode === 'vidare') panelVidare(el);
+    else if (p.mode === 'saklighet') panelSaklighet(el);
     else panelMetod(el);
     if (window.bf.focus) { window.bf.focus = false; close.focus({ preventScroll: true }); }
   });
