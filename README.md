@@ -12,6 +12,10 @@ Ett enkelt sätt att se hur väl en lösning träffar en brief och de människor
 
 ## Flödet
 
+![Så är det byggt: underlag, data, motor och kontrollrummet](docs/flow.png)
+
+Samma flöde i mer detalj:
+
 ```mermaid
 flowchart LR
   B[Hackathon-brief] --> K[Kriterier<br/>vikt, källa, citat]
