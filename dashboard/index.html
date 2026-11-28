@@ -1,0 +1,390 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.bf { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.bf h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.bf h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.bf p { margin: 0; max-width: 70ch; }
+.bf-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.bf-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.bf-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--cds-gap-md); }
+.bf-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); cursor: pointer; text-align: left; font: inherit; color: inherit; min-width: 0; }
+.bf-tile[aria-pressed="true"] { outline: 2px solid var(--bf-c, var(--color-fg)); outline-offset: -2px; }
+.bf-tile:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.bf-tile-name { display: flex; align-items: center; gap: var(--cds-gap-sm); font-weight: var(--cds-font-weight-medium); }
+.bf-swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.bf-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+.bf-grp { display: grid; grid-template-columns: minmax(0, 7.5em) 1fr 2.6em; gap: var(--cds-gap-xs) var(--cds-gap-sm); align-items: center; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.bf-grp .bar { height: 6px; border-radius: 3px; background: var(--cds-chart-grid); overflow: hidden; }
+.bf-grp .bar span { display: block; height: 100%; border-radius: 3px; }
+.bf-grp .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--color-fg); }
+.bf-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
+.bf-row2 { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--cds-gap-md); align-items: start; }
+@container (max-width: 820px) { .bf-row2 { grid-template-columns: 1fr; } }
+.bf-radar { position: relative; min-height: 360px; }
+.bf-radar svg { display: block; width: 100%; height: auto; }
+.bf-radar text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.bf-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); max-width: 260px; z-index: 2; }
+.bf-tip b { display: block; color: var(--color-fg); }
+.bf-tip span { color: var(--cds-text-secondary); }
+.bf-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); }
+.bf-legend button { display: flex; align-items: center; gap: var(--cds-gap-xs); background: none; border: 0; padding: 2px 0; font: inherit; color: var(--color-fg-muted); cursor: pointer; }
+.bf-legend button[aria-pressed="true"] { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.bf-gaps { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+.bf-gaps li { padding-left: 2px; }
+.bf-gaps .t { font-weight: var(--cds-font-weight-medium); }
+.bf-gaps .m { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); display: block; margin-top: 2px; }
+.bf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-md); justify-content: space-between; }
+.bf-tbl { overflow-x: auto; }
+.bf-tbl table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: var(--cds-font-size-caption); }
+.bf-tbl th, .bf-tbl td { text-align: left; vertical-align: top; padding: var(--cds-pad-sm) var(--cds-pad-md); border-bottom: 1px solid var(--color-border-line); }
+.bf-tbl th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+.bf-tbl td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bf-tbl td.q { font-style: italic; color: var(--color-fg-muted); }
+.bf-dots { display: inline-flex; gap: 2px; margin-right: 6px; vertical-align: middle; }
+.bf-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--cds-chart-grid); display: block; }
+.bf-dots i.on { background: var(--bf-c, var(--color-fg)); }
+.bf-dots i.low { background: var(--cds-chart-status-critical); }
+.bf details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.bf details summary { cursor: pointer; color: var(--color-fg); }
+.bf details p, .bf details ul { margin-top: var(--cds-gap-sm); }
+.bf-wrap { container-type: inline-size; }
+</style>
+
+<div class="bf-wrap">
+<div class="bf">
+
+  <header class="bf-head" id="sammanfattning">
+    <h1>Briefträff</h1>
+    <p><b data-draw="ledare-namn" data-source="ledare" data-field="losning" data-row="0" class="dash-skeleton">—</b> träffar briefen bäst, med <b data-draw="ledare-pct" data-source="ledare" data-field="procent" data-row="0" class="dash-skeleton">—</b> % viktad träff. Den största luckan där är <b data-draw="ledare-lucka" class="dash-skeleton">—</b>.</p>
+    <p class="bf-muted">Poängen 0–5 är en bedömning, inte en mätning. Kriterierna är bara det uppdragsgivaren eller juryn har sagt.</p>
+  </header>
+
+  <section id="losningar" aria-label="Träff per lösning">
+    <div class="bf-tiles" data-draw="tiles" data-source="traff grupper"></div>
+  </section>
+
+  <div class="bf-row2">
+    <section class="bf-card" id="spindel">
+      <h2>Träff per kriterium</h2>
+      <div class="bf-legend" data-draw="legend" data-source="traff"></div>
+      <div class="bf-radar" data-draw="radar" data-source="rader kriterier"></div>
+      <p class="bf-muted">Ytterkanten är 5 poäng. Peka på en punkt för motiveringen.</p>
+    </section>
+
+    <section class="bf-card" id="luckor">
+      <h2>Största luckorna för <span data-draw="valt">—</span></h2>
+      <p class="bf-muted">Sorterat på tappad viktad poäng: (5 − poäng) × vikt.</p>
+      <ol class="bf-gaps" data-draw="luckor" data-source="rader"></ol>
+    </section>
+  </div>
+
+  <section class="bf-card" id="kriterier">
+    <div class="bf-bar">
+      <h2>Alla kriterier för <span data-draw="valt">—</span></h2>
+      <select class="dash-select" data-draw="valj" aria-label="Lösning" data-source="traff"></select>
+    </div>
+    <div class="bf-tbl">
+      <table data-source="rader" data-row-key="kriterium_id,losning">
+        <thead><tr>
+          <th data-field="kriterium_id">ID</th>
+          <th data-field="kriterium">Kriterium</th>
+          <th data-field="grupp">Grupp</th>
+          <th data-field="vikt">Vikt</th>
+          <th data-field="poang">Poäng</th>
+          <th data-field="motivering">Motivering</th>
+          <th data-field="citat">Citat</th>
+          <th data-field="kalla">Källa</th>
+        </tr></thead>
+        <tbody data-draw="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="metod">
+    <summary>Så räknas poängen och så matar du in nytt underlag</summary>
+    <p>Varje kriterium har en vikt från 1 till 3: 3 för det uppdragsgivaren eller juryn har sagt flera gånger eller kallat viktigast, 1 för detaljer. Varje lösning får 0–5 poäng per kriterium. Viktad träff är summan av poäng × vikt delat med summan av 5 × vikt.</p>
+    <ul>
+      <li>Nya krav från inspelningar, anteckningar eller Discord blir nya rader bland kriterierna, med källa och citat.</li>
+      <li>En ny lösning eller en ändrad bedömning blir nya rader bland poängen, med en motivering.</li>
+      <li>Ge underlaget till Claude, så uppdateras filerna och sidan.</li>
+    </ul>
+  </details>
+
+</div>
+</div>
+
+<script>
+window.bf = window.bf || { sel: null };
+
+dash.calc('rader', {
+  title: 'Poäng per kriterium',
+  description: 'Varje bedömning med kriteriets namn och vikt, och hur mycket viktad poäng som saknas till fullt (tapp).',
+  inputs: ['kriterier', 'poang'],
+  fn: (kriterier, poang) => {
+    const order = new Map(kriterier.map((k, i) => [k.id, i]));
+    const byId = new Map(kriterier.map((k) => [k.id, k]));
+    return poang
+      .filter((p) => byId.has(p.kriterium_id))
+      .map((p) => {
+        const k = byId.get(p.kriterium_id);
+        const vikt = +k.vikt, score = +p.poang;
+        return { kriterium_id: p.kriterium_id, losning: p.losning, kriterium: k.kriterium, grupp: k.grupp, vikt, kalla: k.kalla, citat: k.citat, poang: score, motivering: p.motivering, tapp: (5 - score) * vikt, ordning: order.get(p.kriterium_id) };
+      });
+  },
+});
+
+dash.calc('traff', {
+  title: 'Viktad träff per lösning',
+  description: 'Summan av poäng × vikt delat med summan av 5 × vikt, i procent.',
+  inputs: ['rader'],
+  fn: (rader) => {
+    const out = [];
+    const idx = new Map();
+    for (const r of rader) {
+      if (!idx.has(r.losning)) { idx.set(r.losning, out.length); out.push({ losning: r.losning, viktat: 0, max: 0 }); }
+      const o = out[idx.get(r.losning)];
+      o.viktat += r.poang * r.vikt; o.max += 5 * r.vikt;
+    }
+    return out.map((o) => ({ ...o, procent: o.max ? Math.round((o.viktat / o.max) * 100) : 0 }));
+  },
+});
+
+dash.calc('grupper', {
+  title: 'Träff per grupp och lösning',
+  description: 'Viktad träff i procent inom varje grupp av kriterier, till exempel brief, jury och officiella kriterier.',
+  inputs: ['rader'],
+  fn: (rader) => {
+    const m = new Map();
+    for (const r of rader) {
+      const key = r.losning + '|' + r.grupp;
+      if (!m.has(key)) m.set(key, { losning: r.losning, grupp: r.grupp, viktat: 0, max: 0 });
+      const o = m.get(key); o.viktat += r.poang * r.vikt; o.max += 5 * r.vikt;
+    }
+    return [...m.values()].map((o) => ({ ...o, procent: o.max ? Math.round((o.viktat / o.max) * 100) : 0 }));
+  },
+});
+
+dash.calc('ledare', {
+  title: 'Lösningen med högst träff',
+  description: 'Den lösning som har högst viktad träff.',
+  inputs: ['traff'],
+  fn: (traff) => traff.length ? [traff.reduce((a, b) => (b.procent > a.procent ? b : a))] : [],
+});
+</script>
+
+<script>
+(function () {
+  const enc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+  const ok = (...ids) => ids.every((id) => dash.data(id).status === 'ok');
+  const loading = (...ids) => ids.some((id) => dash.data(id).status === 'loading');
+  const unskel = (el, ...ids) => { if (!loading(...ids)) el.classList.remove('dash-skeleton'); };
+  const names = () => (dash.data('traff').data || []).map((t) => t.losning);
+  const color = (name) => { const i = names().indexOf(name); return dash.colors[(i < 0 ? 0 : i) % dash.colors.length]; };
+  const selected = () => { const n = names(); if (!n.includes(window.bf.sel)) window.bf.sel = n[0] || null; return window.bf.sel; };
+  const choose = (name) => { window.bf.sel = name; ['tiles', 'legend', 'radar', 'luckor', 'rows', 'valt', 'valj'].forEach((d) => dash.draw(d)); };
+  window.bf.choose = choose;
+
+  dash.draw('ledare-namn', (el) => {
+    unskel(el, 'ledare');
+    const d = dash.data('ledare');
+    el.textContent = d.status === 'ok' && d.data[0] ? d.data[0].losning : '—';
+  });
+  dash.draw('ledare-pct', (el) => {
+    unskel(el, 'ledare');
+    const d = dash.data('ledare');
+    el.textContent = d.status === 'ok' && d.data[0] ? String(d.data[0].procent) : '—';
+  });
+  dash.draw('ledare-lucka', (el) => {
+    unskel(el, 'ledare', 'rader');
+    if (!ok('ledare', 'rader') || !dash.data('ledare').data[0]) { el.textContent = '—'; return; }
+    const lead = dash.data('ledare').data[0].losning;
+    const worst = dash.data('rader').data.filter((r) => r.losning === lead).sort((a, b) => b.tapp - a.tapp)[0];
+    el.textContent = worst ? worst.kriterium.toLowerCase() : '—';
+  });
+
+  dash.draw('valt', (el) => { el.textContent = ok('traff') ? (selected() || '—') : '—'; });
+
+  dash.draw('valj', (sel) => {
+    const n = ok('traff') ? names() : [];
+    sel.replaceChildren(...n.map((x) => new Option(x, x)));
+    sel.value = selected() || '';
+    sel.onchange = () => choose(sel.value);
+  });
+
+  dash.draw('tiles', (el) => {
+    el.replaceChildren();
+    if (!ok('traff', 'grupper')) {
+      const p = document.createElement('p'); p.className = 'bf-muted';
+      p.textContent = dash.data('traff').status === 'error' ? 'Poängen kunde inte läsas in.' : '—';
+      el.append(p); return;
+    }
+    const grupper = dash.data('grupper').data;
+    const cur = selected();
+    for (const t of dash.data('traff').data) {
+      const c = color(t.losning);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'bf-tile'; b.style.setProperty('--bf-c', c);
+      b.setAttribute('aria-pressed', String(t.losning === cur));
+      b.onclick = () => choose(t.losning);
+      const nm = document.createElement('div'); nm.className = 'bf-tile-name';
+      const sw = document.createElement('span'); sw.className = 'bf-swatch'; sw.style.background = c;
+      const tx = document.createElement('span'); tx.textContent = t.losning;
+      nm.append(sw, tx);
+      const big = document.createElement('div'); big.className = 'bf-big';
+      const v = document.createElement('span'); v.textContent = String(t.procent);
+      v.dataset.source = 'traff'; v.dataset.field = 'procent'; v.dataset.where = 'losning=' + enc(t.losning);
+      big.append(v, document.createTextNode(' %'));
+      const g = document.createElement('div'); g.className = 'bf-grp';
+      for (const r of grupper.filter((x) => x.losning === t.losning)) {
+        const l = document.createElement('span'); l.textContent = r.grupp;
+        const bar = document.createElement('div'); bar.className = 'bar';
+        const fill = document.createElement('span'); fill.style.width = r.procent + '%'; fill.style.background = c; bar.append(fill);
+        const val = document.createElement('span'); val.className = 'v'; val.textContent = String(r.procent);
+        val.dataset.source = 'grupper'; val.dataset.field = 'procent'; val.dataset.where = 'losning=' + enc(r.losning) + '&grupp=' + enc(r.grupp);
+        g.append(l, bar, val);
+      }
+      b.append(nm, big, g);
+      el.append(b);
+    }
+  });
+
+  dash.draw('legend', (el) => {
+    el.replaceChildren();
+    if (!ok('traff')) return;
+    const cur = selected();
+    for (const n of names()) {
+      const b = document.createElement('button'); b.type = 'button';
+      b.setAttribute('aria-pressed', String(n === cur));
+      const sw = document.createElement('span'); sw.className = 'bf-swatch'; sw.style.background = color(n);
+      const t = document.createElement('span'); t.textContent = n;
+      b.append(sw, t); b.onclick = () => choose(n);
+      el.append(b);
+    }
+  });
+
+  function wrapWords(text, max) {
+    const words = text.split(' '); const lines = []; let line = '';
+    for (const w of words) { if ((line + ' ' + w).trim().length > max && line) { lines.push(line); line = w; } else line = (line + ' ' + w).trim(); }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  dash.draw('radar', (el) => {
+    el.replaceChildren();
+    if (!ok('rader', 'kriterier')) {
+      const p = document.createElement('p'); p.className = 'bf-muted';
+      p.textContent = dash.data('rader').status === 'error' || dash.data('kriterier').status === 'error' ? 'Diagrammet kunde inte ritas: underlaget gick inte att läsa.' : '—';
+      el.append(p); return;
+    }
+    const rader = dash.data('rader').data;
+    const krit = dash.data('kriterier').data.filter((k) => rader.some((r) => r.kriterium_id === k.id));
+    const N = krit.length;
+    if (!N) return;
+    const W = Math.max(280, el.clientWidth || 480);
+    const compact = W < 520;
+    const labelPad = compact ? 28 : 78;
+    const H = Math.min(W, compact ? W : 560);
+    const R = Math.min(W, H) / 2 - labelPad;
+    const cx = W / 2, cy = H / 2;
+    const ang = (i) => (i / N) * Math.PI * 2 - Math.PI / 2;
+    const pt = (i, v) => [cx + Math.cos(ang(i)) * R * v / 5, cy + Math.sin(ang(i)) * R * v / 5];
+
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', 'Spindeldiagram med poäng 0 till 5 per kriterium för varje lösning');
+    const g = svg.append('g');
+    for (let lv = 1; lv <= 5; lv++) {
+      g.append('polygon').attr('points', krit.map((_, i) => pt(i, lv).join(',')).join(' '))
+        .style('fill', 'none').style('stroke', 'var(--cds-chart-grid)').style('stroke-width', lv === 5 ? 1.2 : 0.8);
+    }
+    krit.forEach((_, i) => {
+      const [x, y] = pt(i, 5);
+      g.append('line').attr('x1', cx).attr('y1', cy).attr('x2', x).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+    });
+    [1, 3, 5].forEach((lv) => {
+      const [x, y] = pt(0, lv);
+      g.append('text').attr('x', x + 4).attr('y', y + 3).text(String(lv)).style('font-size', '10px');
+    });
+    krit.forEach((k, i) => {
+      const a = ang(i); const cos = Math.cos(a), sin = Math.sin(a);
+      const x = cx + cos * (R + 10), y = cy + sin * (R + 10);
+      const anchor = Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end';
+      const lines = compact ? [k.id] : wrapWords(k.kriterium, 16);
+      const t = g.append('text').attr('x', x).attr('text-anchor', anchor);
+      const lh = 13; const y0 = y - ((lines.length - 1) * lh) / 2 + (sin > 0.6 ? lh * 0.6 : sin < -0.6 ? -lh * 0.4 : 4);
+      lines.forEach((ln, j) => t.append('tspan').attr('x', x).attr('y', y0 + j * lh).text(ln));
+    });
+
+    const cur = selected();
+    const sols = names().slice().sort((a, b) => (a === cur) - (b === cur));
+    const tip = document.createElement('div'); tip.className = 'bf-tip'; tip.hidden = true; el.append(tip);
+    for (const s of sols) {
+      const c = color(s); const isSel = s === cur;
+      const vals = krit.map((k) => { const r = rader.find((x) => x.kriterium_id === k.id && x.losning === s); return r ? r.poang : 0; });
+      g.append('polygon').attr('points', vals.map((v, i) => pt(i, v).join(',')).join(' '))
+        .style('fill', c).style('fill-opacity', isSel ? 0.18 : 0.04)
+        .style('stroke', c).style('stroke-width', isSel ? 2.5 : 1.2).style('stroke-opacity', isSel ? 1 : 0.6)
+        .style('cursor', 'pointer').on('click', () => choose(s));
+      if (!isSel) continue;
+      krit.forEach((k, i) => {
+        const r = rader.find((x) => x.kriterium_id === k.id && x.losning === s);
+        const [x, y] = pt(i, vals[i]);
+        g.append('circle').attr('cx', x).attr('cy', y).attr('r', 4.5).style('fill', c).style('stroke', 'var(--color-panel)').style('stroke-width', 1.5);
+        g.append('circle').attr('cx', x).attr('cy', y).attr('r', 12).style('fill', 'transparent').style('cursor', 'help')
+          .on('pointerenter pointermove', (ev) => {
+            tip.replaceChildren();
+            const b = document.createElement('b'); b.textContent = `${k.id} ${k.kriterium}: ${r ? r.poang : 0} av 5`;
+            const sp = document.createElement('span'); sp.textContent = r ? r.motivering : '';
+            tip.append(b, sp); tip.hidden = false;
+            const box = el.getBoundingClientRect();
+            let lx = ev.clientX - box.left + 12, ly = ev.clientY - box.top + 12;
+            const tw = tip.offsetWidth, th = tip.offsetHeight;
+            if (lx + tw > box.width) lx = Math.max(0, ev.clientX - box.left - tw - 12);
+            if (ly + th > box.height) ly = Math.max(0, ev.clientY - box.top - th - 12);
+            tip.style.left = lx + 'px'; tip.style.top = ly + 'px';
+          })
+          .on('pointerleave', () => { tip.hidden = true; });
+      });
+    }
+  });
+
+  dash.draw('luckor', (el) => {
+    el.replaceChildren();
+    if (!ok('rader', 'traff')) return;
+    const cur = selected();
+    const rows = dash.data('rader').data.filter((r) => r.losning === cur && r.tapp > 0).sort((a, b) => b.tapp - a.tapp || a.ordning - b.ordning).slice(0, 4);
+    for (const r of rows) {
+      const li = document.createElement('li');
+      const t = document.createElement('span'); t.className = 't'; t.textContent = r.kriterium;
+      const info = document.createElement('span');
+      info.append(document.createTextNode(` · ${r.poang} av 5, vikt ${r.vikt}, tappar `));
+      const v = document.createElement('b'); v.textContent = String(r.tapp);
+      v.dataset.source = 'rader'; v.dataset.field = 'tapp'; v.dataset.where = 'kriterium_id=' + enc(r.kriterium_id) + '&losning=' + enc(r.losning);
+      info.append(v, document.createTextNode(' poäng'));
+      const m = document.createElement('span'); m.className = 'm'; m.textContent = r.motivering;
+      li.append(t, info, m); el.append(li);
+    }
+  });
+
+  dash.draw('rows', (tb) => {
+    tb.replaceChildren();
+    if (!ok('rader', 'traff')) {
+      const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 8;
+      td.textContent = dash.data('rader').status === 'error' ? 'Tabellen kunde inte läsas in.' : '—';
+      tr.append(td); tb.append(tr); return;
+    }
+    const cur = selected(); const c = color(cur);
+    const rows = dash.data('rader').data.filter((r) => r.losning === cur).sort((a, b) => a.ordning - b.ordning);
+    for (const r of rows) {
+      const tr = document.createElement('tr'); tr.dataset.key = enc(r.kriterium_id) + ',' + enc(r.losning);
+      const cell = (txt, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = txt; return td; };
+      const score = document.createElement('td'); score.className = 'n'; score.style.setProperty('--bf-c', c);
+      const dots = document.createElement('span'); dots.className = 'bf-dots'; dots.setAttribute('aria-hidden', 'true');
+      for (let i = 1; i <= 5; i++) { const d = document.createElement('i'); if (i <= r.poang) d.className = r.poang <= 1 ? 'low' : 'on'; dots.append(d); }
+      score.append(dots, document.createTextNode(String(r.poang)));
+      tr.append(cell(r.kriterium_id, 'n'), cell(r.kriterium), cell(r.grupp), cell(String(r.vikt), 'n'), score, cell(r.motivering), cell(r.citat, 'q'), cell(r.kalla));
+      tb.append(tr);
+    }
+  });
+})();
+</script>
