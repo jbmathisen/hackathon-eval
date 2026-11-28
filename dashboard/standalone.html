@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Briefträff</title>
+<style>
+  /* Tokens that dashboard/index.html reads. Light first, dark when the system asks for it. */
+  :root {
+    --color-fg: #1d2322; --color-fg-muted: #5d6865; --color-bg: #f6f7f5; --color-panel: #ffffff; --color-border-line: #d6dbd8;
+    --color-ok: #2f7d4f; --color-warn: #a6681c; --color-bad: #b3442e;
+    --c1: #1f6f5c; --c2: #b0751c; --c3: #5b6fa8; --c4: #8a4f9e; --c5: #3a8fb7; --c6: #7a7f3a;
+    --cds-font-size-caption: 12.5px; --cds-font-size-body: 15px; --cds-font-size-heading: 18px; --cds-font-size-title: 30px; --cds-font-weight-medium: 600;
+    --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 18px; --cds-gap-xl: 28px;
+    --cds-pad-sm: 6px; --cds-pad-md: 12px; --cds-pad-lg: 18px; --cds-radius: 10px;
+    --cds-chart-grid: #e1e5e2; --cds-chart-axis: #b8bfbb; --cds-chart-muted: #c9cfcb; --cds-chart-reference: #8b938f; --cds-chart-status-critical: #b3442e;
+    --cds-text-secondary: #5d6865; --cds-surface-popover: #ffffff; --cds-border: #d6dbd8; --cds-shadow-popover: 0 10px 30px rgba(20, 30, 28, .14);
+    --cds-dur-slow: 260ms; --cds-ease-out: cubic-bezier(.2, .8, .2, 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-fg: #e5e9e7; --color-fg-muted: #9aa5a1; --color-bg: #141918; --color-panel: #1b2120; --color-border-line: #2f3836;
+      --color-ok: #5fbf85; --color-warn: #e0a54a; --color-bad: #ec7a6c;
+      --c1: #5fc0a3; --c2: #e0a54a; --c3: #8fa2dc; --c4: #c08ad6; --c5: #6cc0e6; --c6: #c2c873;
+      --cds-chart-grid: #2c3533; --cds-chart-axis: #4a5552; --cds-text-secondary: #9aa5a1; --cds-surface-popover: #1f2625; --cds-border: #33403d;
+      color-scheme: dark;
+    }
+  }
+  body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: var(--cds-font-size-body); line-height: 1.5; }
+  #dash-root { max-width: 1240px; margin: 0 auto; padding: 28px 20px 48px; }
+  .dash-skeleton { color: transparent !important; background: var(--cds-chart-grid); border-radius: 4px; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="dash-runtime.js"></script>
+</head>
+<body>
+  <div id="dash-root"><p>Laddar…</p></div>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('dash-root').innerHTML = '<p>Öppna sidan via en webbserver, till exempel <code>python -m http.server 8000</code> från repots rot och sedan http://localhost:8000/dashboard/standalone.html. Webbläsare läser inte CSV-filer direkt från disken.</p>';
+    } else {
+      dashMount('dash-root', 'index.html');
+    }
+  </script>
+</body>
+</html>

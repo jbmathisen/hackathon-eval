@@ -31,8 +31,8 @@
   .arrow .ln { width: 78%; order: 2; height: 3px; background: var(--ink); position: relative; }
   .arrow .ln::after { content: ''; position: absolute; right: -2px; top: -7px; border-left: 13px solid var(--ink); border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
   .arrow small { order: 1; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.25; }
-  .claude { background: var(--soft); border: 1px dashed var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 14px; color: var(--ink); line-height: 1.35; }
-  .claude b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .agent { background: var(--soft); border: 1px dashed var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 14px; color: var(--ink); line-height: 1.35; }
+  .agent b { display: block; font-size: 15px; margin-bottom: 2px; }
   .levels { display: flex; flex-direction: column; gap: 6px; }
   .lvl { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
   .lvl i { font-style: normal; font-family: 'IBM Plex Mono', monospace; font-size: 14px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; }
@@ -70,7 +70,7 @@
 
       <div class="col">
         <div class="head"><span class="n">2</span><b>Data</b><code>data/*.csv</code></div>
-        <div class="claude"><b>Claude gör om intaget</b>enligt CLAUDE.md: bara det som har sagts blir kriterier. Kriterier, vikter och ankare låses innan någon poäng sätts.</div>
+        <div class="agent"><b>En AI-assistent gör om intaget</b>valfri modell, enligt AGENTS.md: bara det som har sagts blir kriterier. Kriterier, vikter och ankare låses innan någon poäng sätts.</div>
         <div class="box"><code>kriterier.csv</code><span>vikt 1–3 · källa · citat · ankare 0/3/5 · låst datum</span></div>
         <div class="box"><code>jury.csv · jury_intresse.csv</code><span>personas · bekräftat eller tolkning · intresse 0–3 per kriterium</span></div>
         <div class="box hl"><code>poang.csv</code><span>poäng 0–5 · spann min–max · evidens · belägg · motivering</span></div>

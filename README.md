@@ -8,7 +8,7 @@ Ett enkelt sätt att se hur väl en lösning träffar en brief och de människor
 - **Kriterier och personas:** bara det uppdragsgivaren och juryn faktiskt har sagt blir kriterier, och juryn beskrivs som personas med vad de bryr sig om.
 - **Saklig bedömning:** varje poäng har ett spann, ett evidensläge och ett belägg. Regler som körs på datan säger emot när en favorit vilar på planer i stället för det som finns.
 - **Vidare:** luckorna blir konkreta steg med ägare och stoppregel, sorterade efter vad de faktiskt flyttar.
-- **Bygger på** vanliga konsultmetoder för att jämföra alternativ och dra slutsatser, och är öppet att använda och bygga vidare på.
+- **AI-agnostiskt:** bygger på vanliga konsultmetoder för att jämföra alternativ och dra slutsatser, fungerar med vilken AI-modell eller agent som helst via `AGENTS.md`, och dashboarden körs i en vanlig webbläsare.
 
 ## Flödet
 
@@ -34,7 +34,7 @@ flowchart LR
   D --> O6[Så tar ni det vidare]
 ```
 
-0. **Börja med onboarding.** Öppna `onboarding/index.html` i en webbläsare. Den frågar efter allt underlag i sju steg, visar vad som saknas och ger ett intag att ge till Claude. Eller be Claude köra onboarding direkt, enligt `CLAUDE.md`.
+0. **Börja med onboarding.** Öppna `onboarding/index.html` i en webbläsare. Den frågar efter allt underlag i sju steg, visar vad som saknas och ger ett intag att ge till valfri AI-assistent. Eller be assistenten köra onboarding direkt, enligt `AGENTS.md`.
 1. **Samla underlag** i `underlag/`: hackathon-briefen, projektbriefen, inspelningar och transkript, anteckningar och chattar.
 2. **Ta fram kriterier** ur underlaget till `data/kriterier.csv`. Ett krav per rad, med källa och ordagrant citat. Bara det som faktiskt har sagts, inga egna gissningar.
 3. **Beskriv juryn** i `data/jury.csv`: roll, bakgrund och vad varje person letar efter. Lägg sedan in i `data/jury_intresse.csv` hur mycket varje person bryr sig om varje kriterium.
@@ -146,7 +146,15 @@ Reglerna bygger på vanliga metoder för att jämföra alternativ och dra slutsa
 
 ## Dashboarden
 
-`dashboard/index.html` är sidan för en Claude-dashboard (Data-typen). Den läser fem dataset, `kriterier`, `poang`, `jury`, `jury_intresse` och `nasta_steg`, och räknar resten själv, saklighetskollen också. Lägg upp CSV-filerna som dataset med de namnen. Utan jury visas resten som vanligt.
+`dashboard/index.html` läser fem dataset, `kriterier`, `poang`, `jury`, `jury_intresse` och `nasta_steg`, och räknar resten själv, saklighetskollen också. Utan jury visas resten som vanligt.
+
+Kör den lokalt med valfri statisk webbserver från repots rot och öppna `dashboard/standalone.html`:
+
+```
+python -m http.server 8000
+```
+
+Öppna sedan http://localhost:8000/dashboard/standalone.html. `dashboard/dash-runtime.js` läser CSV-filerna i `data/` och ger sidan det lilla gränssnitt den behöver (`dash.data`, `dash.calc`, `dash.draw`, `dash.onData`). Samma sida går att lägga i vilken miljö som helst som ger det gränssnittet.
 
 ## Mappar
 

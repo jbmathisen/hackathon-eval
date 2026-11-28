@@ -1,21 +1,21 @@
 <meta name="dash-one-writer">
 <meta name="dash-form" content="freeform">
 <style>
-.bf-wrap { container-type: inline-size; position: relative; min-height: 640px; }
-.bf { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); align-items: start; }
+.bf-wrap { --bf-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; --bf-serif: Georgia, 'Times New Roman', serif; container-type: inline-size; position: relative; min-height: 640px; }
+.bf { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--cds-gap-xl); font-family: var(--bf-sans); color: var(--color-fg); align-items: start; }
 @container (max-width: 760px) { .bf { grid-template-columns: 1fr; } }
-.bf h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.bf h1 { font-family: var(--bf-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
 .bf h2, .bf-panel h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
 .bf p, .bf-panel p { margin: 0; max-width: 68ch; }
 .bf-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
 .bf-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); text-transform: uppercase; letter-spacing: .06em; }
 .bf-left { display: flex; flex-direction: column; gap: var(--cds-gap-lg); min-width: 0; }
-.bf-verdict { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.25; }
+.bf-verdict { font-family: var(--bf-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.25; }
 .bf-sols { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--cds-gap-sm); }
 .bf-sol { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); padding: var(--cds-pad-sm) var(--cds-pad-md); text-align: left; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .bf-sol[aria-pressed="true"] { outline: 2px solid var(--bf-c, var(--color-fg)); outline-offset: -2px; }
 .bf-sol .nm { display: flex; align-items: center; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); }
-.bf-sol .big { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+.bf-sol .big { font-family: var(--bf-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
 .bf-swatch { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
 .bf-takes { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
 .bf-take { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--cds-gap-md); align-items: center; text-align: left; font: inherit; color: inherit; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); cursor: pointer; }
@@ -43,7 +43,7 @@
 @keyframes bf-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 .bf-panel .top { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); }
 .bf-close { font: inherit; font-size: var(--cds-font-size-caption); background: none; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 4px 10px; color: var(--color-fg); cursor: pointer; }
-.bf-score { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+.bf-score { font-family: var(--bf-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
 .bf-quote { border-left: 3px solid var(--color-border-line); padding-left: var(--cds-pad-md); font-style: italic; color: var(--color-fg-muted); }
 .bf-tbl { overflow-x: auto; }
 .bf-tbl table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
@@ -516,7 +516,7 @@ dash.calc('ledare', {
       h('p', { text: 'Viktad träff är summan av poäng × vikt delat med summan av 5 × vikt. Träff per jurymedlem räknas likadant, med personens intresse som vikt.' }),
       h('p', { text: 'Starkast är högst poäng. Svagast är störst tapp, (5 − poäng) × vikt. Största risk i juryn är det kriterium som flest jurymedlemmar har som sin största risk.' }),
       h('p', { text: 'Varje poäng har ett rimligt spann och ett evidensläge: Verifierat (mätt eller provat), Dokumenterat (står i kod eller anteckningar), Planerat (finns inte än) eller Antagande (bedömning utan underlag). Kriterier och vikter låses innan poängen sätts.' }),
-      h('p', { class: 'bf-muted', text: 'Nytt underlag, som inspelningar, anteckningar eller jury-intel, ges till Claude. Då uppdateras kriterier, personas och poäng.' }));
+      h('p', { class: 'bf-muted', text: 'Nytt underlag, som inspelningar, anteckningar eller jury-intel, ges till AI-assistenten. Då uppdateras kriterier, personas och poäng.' }));
   }
 
   dash.draw('panel', (el) => {

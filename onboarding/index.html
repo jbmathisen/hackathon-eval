@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Intag hackathon-eval</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 [hidden] { display: none !important; }
@@ -102,7 +101,7 @@ pre.out { white-space: pre-wrap; word-break: break-word; font-family: var(--f-mo
   <header class="intro">
     <span class="label" id="eyebrow">Onboarding · hackathon-eval</span>
     <h1 id="heading">Vad ska vi bedöma mot?</h1>
-    <p class="muted" id="lede">Samla allt som säger vad uppdragsgivaren och juryn vill ha. Bocka av det du har, klistra in det du kan och skriv var resten finns. Sist får du ett intag att ge till Claude, som gör kriterier, personas och poäng av det.</p>
+    <p class="muted" id="lede">Samla allt som säger vad uppdragsgivaren och juryn vill ha. Bocka av det du har, klistra in det du kan och skriv var resten finns. Sist får du ett intag att ge till valfri AI-assistent, som gör kriterier, personas och poäng av det.</p>
     <div class="meter" aria-live="polite"><div class="bar"><span id="meterbar" style="width:0%"></span></div><span id="metertext">0 % insamlat</span></div>
   </header>
 
@@ -293,7 +292,7 @@ function intake() {
   }
   const miss = missingList();
   if (miss.length) { L.push('## Saknas', ...miss.map((m) => '- ' + m), ''); }
-  L.push('## Uppdrag till Claude', 'Gör om intaget till data/kriterier.csv, data/jury.csv, data/jury_intresse.csv och data/poang.csv enligt README i hackathon-eval. Bara det som har sagts blir kriterier, med källa och ordagrant citat. Märk varje persona som Bekräftat, Delvis bekräftat eller Tolkning. Lista det som saknas och vad det skulle ändra.');
+  L.push('## Uppdrag till AI-assistenten', 'Gör om intaget till data/kriterier.csv, data/jury.csv, data/jury_intresse.csv, data/poang.csv och data/nasta_steg.csv enligt README och AGENTS.md i hackathon-eval. Bara det som har sagts blir kriterier, med källa och ordagrant citat. Märk varje persona som Bekräftat, Delvis bekräftat eller Tolkning. Lista det som saknas och vad det skulle ändra.');
   return L.join('\n');
 }
 
@@ -309,7 +308,7 @@ function render() {
     if (s.solutions) { state.solutions.forEach((x, i) => card.append(solutionCard(x, i))); card.append(el('button', { type: 'button', class: 'btn ghost', onclick: () => { state.solutions.push({}); save(); render(); }, text: '+ Lägg till lösning' })); }
   } else {
     const miss = missingList();
-    card.append(el('p', { class: 'muted', text: 'Kopiera intaget och ge det till Claude tillsammans med filerna. Claude gör kriterier, personas och poäng av det, och säger vad som saknas.' }));
+    card.append(el('p', { class: 'muted', text: 'Kopiera intaget och ge det till valfri AI-assistent tillsammans med filerna. Den gör kriterier, personas och poäng av det, och säger vad som saknas.' }));
     if (miss.length) { const ul = el('ul', { class: 'missing' }); miss.forEach((m) => ul.append(el('li', { text: m }))); card.append(el('div', { class: 'field' }, el('h3', { text: `Saknas fortfarande (${miss.length})` }), ul)); }
     else card.append(el('p', { text: 'Allt är insamlat.' }));
     const pre = el('pre', { class: 'out', id: 'out', tabindex: '0', text: intake() });

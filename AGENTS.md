@@ -1,4 +1,6 @@
-# hackathon-eval för Claude
+# hackathon-eval för AI-assistenter
+
+Instruktioner för den AI-assistent eller agent som arbetar i repot. De gäller oavsett modell och verktyg.
 
 Det här repot gör om underlag om en hackathon-utmaning till ett poängsystem. Läs README för filformaten.
 
