@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Intag hackathon-eval</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+[hidden] { display: none !important; }
+/* Layout: ett intagsskrivbord. Stegräls till vänster, ett formulärkort i taget, sammanställning sist. */
+:root {
+  --bg: #f1f2ef;
+  --surface: #fbfbf9;
+  --ink: #1d2322;
+  --muted: #5d6865;
+  --line: #d3d8d4;
+  --accent: #1f6f5c;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcebe5;
+  --tape: #e2ad00;
+  --warn: #a6501f;
+  --f-display: 'Archivo', 'Arial Narrow', system-ui, sans-serif;
+  --f-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141918; --surface: #1b2120; --ink: #e5e9e7; --muted: #9aa5a1; --line: #2f3836;
+    --accent: #5fc0a3; --accent-ink: #0f1a17; --accent-soft: #1f3530; --tape: #f0c030; --warn: #e89a6c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141918; --surface: #1b2120; --ink: #e5e9e7; --muted: #9aa5a1; --line: #2f3836;
+  --accent: #5fc0a3; --accent-ink: #0f1a17; --accent-soft: #1f3530; --tape: #f0c030; --warn: #e89a6c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 64px; }
+.app { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; line-height: 1.12; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); font-weight: 800; }
+h2 { font-size: 1.5rem; font-weight: 800; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; max-width: 65ch; }
+.label { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.intro { display: flex; flex-direction: column; gap: 10px; }
+.meter { display: flex; align-items: center; gap: 12px; font-family: var(--f-mono); font-size: .8rem; color: var(--muted); }
+.meter .bar { flex: 1; max-width: 320px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.meter .bar span { display: block; height: 100%; background: var(--accent); transition: width .25s ease; }
+
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 780px) { .layout { grid-template-columns: 1fr; } }
+.rail { display: flex; flex-direction: column; gap: 2px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (max-width: 780px) { .rail { position: static; flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; } }
+.rail button { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; text-align: left; background: none; border: 0; border-radius: 6px; padding: 8px 10px; font: inherit; color: var(--muted); cursor: pointer; }
+@media (max-width: 780px) { .rail button { grid-template-columns: 22px auto; white-space: nowrap; border: 1px solid var(--line); } .rail .pct { display: none; } }
+.rail button:hover { background: var(--accent-soft); color: var(--ink); }
+.rail button[aria-current="step"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+.rail .num { font-family: var(--f-mono); font-size: .75rem; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; }
+.rail .done .num { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.rail .pct { font-family: var(--f-mono); font-size: .72rem; font-variant-numeric: tabular-nums; }
+.rail button:focus-visible, .btn:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.why { border-left: 3px solid var(--tape); padding-left: 12px; color: var(--muted); }
+.asks { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.asks label { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; cursor: pointer; }
+.asks input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--accent); }
+.asks .hint { display: block; font-size: .85rem; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label { font-weight: 600; font-size: .9rem; }
+.field .hint { font-size: .82rem; color: var(--muted); }
+input[type="text"], textarea { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; }
+textarea { min-height: 110px; resize: vertical; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+.person { border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.person-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg label { font-size: .82rem; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; cursor: pointer; display: flex; gap: 6px; align-items: center; }
+.seg input { accent-color: var(--accent); margin: 0; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.btn { font: inherit; font-weight: 600; border-radius: 6px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: none; border-style: dashed; color: var(--muted); }
+.btn.small { padding: 4px 10px; font-size: .82rem; font-weight: 500; }
+.missing { display: flex; flex-direction: column; gap: 6px; margin: 0; padding-left: 18px; }
+.missing li::marker { color: var(--warn); }
+pre.out { white-space: pre-wrap; word-break: break-word; font-family: var(--f-mono); font-size: .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 14px; max-height: 420px; overflow: auto; margin: 0; }
+.status { font-size: .85rem; color: var(--accent); min-height: 1.2em; }
+.next { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.next div { border-top: 3px solid var(--accent); padding-top: 8px; font-size: .9rem; }
+.next b { display: block; font-family: var(--f-display); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="intro">
+    <span class="label" id="eyebrow">Onboarding · hackathon-eval</span>
+    <h1 id="heading">Vad ska vi bedöma mot?</h1>
+    <p class="muted" id="lede">Samla allt som säger vad uppdragsgivaren och juryn vill ha. Bocka av det du har, klistra in det du kan och skriv var resten finns. Sist får du ett intag att ge till Claude, som gör kriterier, personas och poäng av det.</p>
+    <div class="meter" aria-live="polite"><div class="bar"><span id="meterbar" style="width:0%"></span></div><span id="metertext">0 % insamlat</span></div>
+  </header>
+
+  <div class="layout">
+    <nav class="rail" id="rail" aria-label="Steg"></nav>
+    <main class="card" id="step" aria-live="polite"></main>
+  </div>
+</div>
+
+<script>
+const PREFILL = /*PREFILL*/null;
+const STORE_KEY = 'intag-hackathon-eval';
+
+const STEPS = [
+  { id: 'uppdrag', title: 'Uppdraget', why: 'Ramarna avgör vad som går att leverera och hur det bedöms.',
+    asks: [
+      ['Utmaningens namn och uppdragsgivare', ''],
+      ['Deadline och leveransformat', 'Video, demo, pitch, kod'],
+      ['Vad som räknas som förarbete och vad som måste göras på plats', ''],
+    ],
+    fields: [
+      { id: 'namn', label: 'Hackathon och utmaning', type: 'text' },
+      { id: 'uppdragsgivare', label: 'Uppdragsgivare', type: 'text' },
+      { id: 'leverans', label: 'Leverans och deadline', type: 'text' },
+      { id: 'regler', label: 'Regler och ramar', type: 'area', hint: 'Klistra in eller sammanfatta.' },
+    ] },
+  { id: 'brief', title: 'Hackathon-briefen', why: 'De officiella bedömningskriterierna blir egna kriterier med vikt.',
+    asks: [
+      ['Officiella bedömningskriterier', 'Ordagrant, med det som sägs vara viktigast'],
+      ['Tävlingssidan eller decket', ''],
+      ['Priser och vad som händer efteråt', 'Säger något om vad juryn vill ta vidare'],
+    ],
+    fields: [
+      { id: 'kriterier', label: 'Bedömningskriterier', type: 'area', hint: 'Ett kriterium per rad, ordagrant.' },
+      { id: 'kallor', label: 'Filer och länkar', type: 'text' },
+    ] },
+  { id: 'projekt', title: 'Projektbriefen', why: 'Uppdragsgivarens egna ord om problemet är de starkaste kriterierna.',
+    asks: [
+      ['Vilket problem de vill lösa', 'Med deras ord'],
+      ['Vad de uttryckligen vill ha', ''],
+      ['Vad de uttryckligen inte vill ha', 'Lika viktigt, ofta glömt'],
+      ['Material de har delat', 'Ritningar, modeller, exempeldata'],
+    ],
+    fields: [
+      { id: 'citat', label: 'Citat om behovet', type: 'area', hint: 'Ett citat per rad. Skriv källan i slutet, till exempel (kickoff).' },
+      { id: 'inte', label: 'Det de inte vill ha', type: 'area' },
+      { id: 'material', label: 'Delat material', type: 'text' },
+    ] },
+  { id: 'inspelningar', title: 'Inspelningar', why: 'Det som sägs muntligt är ofta tydligare än det som står i decket.',
+    asks: [
+      ['Kickoff eller livestream', ''],
+      ['Transkript', 'Helst med tidsstämplar'],
+      ['Frågor och svar från publiken', ''],
+    ],
+    fields: [
+      { id: 'lankar', label: 'Inspelningar och transkript', type: 'area', hint: 'Länkar eller filnamn, och tidsstämplar för viktiga ställen.' },
+      { id: 'utdrag', label: 'Viktiga utdrag', type: 'area' },
+    ] },
+  { id: 'anteckningar', title: 'Anteckningar och chattar', why: 'Discord och mejl fångar det som sägs mellan raderna och svar på frågor.',
+    asks: [
+      ['Discord eller Slack från uppdragsgivaren', ''],
+      ['Svar på frågor som andra lag har ställt', ''],
+      ['Egna anteckningar från samtal', ''],
+    ],
+    fields: [
+      { id: 'utdrag', label: 'Utdrag', type: 'area', hint: 'Klistra in med vem som sa det och när.' },
+      { id: 'oppet', label: 'Det ni fortfarande inte vet', type: 'area' },
+    ] },
+  { id: 'jury', title: 'Juryn', why: 'Juryn är människorna som avgör. Samma lösning läses olika beroende på bakgrund.', people: true,
+    asks: [
+      ['Namn och roll för varje jurymedlem', ''],
+      ['Bakgrund och erfarenhet', 'Offentliga profiler, föredrag, artiklar'],
+      ['Vad var och en själv har sagt att de letar efter', 'Det enda som räknas som bekräftat'],
+    ] },
+  { id: 'losningar', title: 'Lösningar att jämföra', why: 'Bedöm flera alternativ mot samma kriterier, även det ni har i dag.', solutions: true,
+    asks: [
+      ['Den lösning ni tänker lämna in', ''],
+      ['Det ni har i dag', 'Som jämförelse'],
+      ['Alternativ ni har valt bort', 'Visar varför valet håller'],
+    ] },
+  { id: 'klart', title: 'Intaget', final: true },
+];
+
+let state = load() || structuredClone(PREFILL || {}) ;
+state.checks = state.checks || {}; state.fields = state.fields || {}; state.jury = state.jury || []; state.solutions = state.solutions || [];
+state.step = state.step || 0;
+if (PREFILL && PREFILL.meta) applyMeta(PREFILL.meta);
+
+function load() { try { const s = localStorage.getItem(STORE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+function applyMeta(m) {
+  if (m.eyebrow) document.getElementById('eyebrow').textContent = m.eyebrow;
+  if (m.heading) document.getElementById('heading').textContent = m.heading;
+  if (m.lede) document.getElementById('lede').textContent = m.lede;
+}
+const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); } n.append(...kids.filter(Boolean)); return n; };
+
+function stepPct(s) {
+  if (s.final) return null;
+  let have = 0, total = s.asks.length;
+  s.asks.forEach((_, i) => { if (state.checks[s.id + ':' + i]) have++; });
+  return total ? Math.round((have / total) * 100) : 0;
+}
+function totalPct() {
+  const ss = STEPS.filter((s) => !s.final);
+  let have = 0, total = 0;
+  ss.forEach((s) => s.asks.forEach((_, i) => { total++; if (state.checks[s.id + ':' + i]) have++; }));
+  return total ? Math.round((have / total) * 100) : 0;
+}
+function meter() {
+  const p = totalPct();
+  document.getElementById('meterbar').style.width = p + '%';
+  document.getElementById('metertext').textContent = p + ' % insamlat';
+}
+
+function renderRail() {
+  const rail = document.getElementById('rail'); rail.replaceChildren();
+  STEPS.forEach((s, i) => {
+    const p = stepPct(s);
+    const b = el('button', { type: 'button', class: p === 100 ? 'done' : '', onclick: () => go(i) },
+      el('span', { class: 'num', text: p === 100 ? '✓' : String(i + 1) }), el('span', { text: s.title }), p === null ? null : el('span', { class: 'pct', text: p + ' %' }));
+    if (i === state.step) b.setAttribute('aria-current', 'step');
+    rail.append(b);
+  });
+}
+function go(i) { state.step = Math.max(0, Math.min(STEPS.length - 1, i)); save(); render(); document.getElementById('step').scrollIntoView({ block: 'nearest' }); }
+
+function fieldInput(sid, f) {
+  const key = sid + ':' + f.id; const id = 'f-' + sid + '-' + f.id;
+  const input = f.type === 'area' ? el('textarea', { id }) : el('input', { id, type: 'text' });
+  input.value = state.fields[key] || '';
+  input.addEventListener('input', () => { state.fields[key] = input.value; save(); });
+  return el('div', { class: 'field' }, el('label', { for: id, text: f.label }), f.hint ? el('span', { class: 'hint', text: f.hint }) : null, input);
+}
+function asksList(s) {
+  const ul = el('ul', { class: 'asks' });
+  s.asks.forEach(([t, hint], i) => {
+    const key = s.id + ':' + i; const id = 'c-' + s.id + '-' + i;
+    const cb = el('input', { type: 'checkbox', id }); cb.checked = !!state.checks[key];
+    cb.addEventListener('change', () => { state.checks[key] = cb.checked; save(); renderRail(); meter(); });
+    ul.append(el('li', {}, el('label', { for: id }, cb, el('span', {}, document.createTextNode(t), hint ? el('span', { class: 'hint', text: hint }) : null))));
+  });
+  return el('div', { class: 'field' }, el('h3', { text: 'Det här behövs' }), ul);
+}
+
+function personCard(p, idx) {
+  const upd = (k, v) => { state.jury[idx][k] = v; save(); };
+  const txt = (k, label, area) => { const id = `j-${idx}-${k}`; const inp = area ? el('textarea', { id }) : el('input', { id, type: 'text' }); inp.value = p[k] || ''; inp.addEventListener('input', () => upd(k, inp.value)); if (area) inp.style.minHeight = '70px'; return el('div', { class: 'field' }, el('label', { for: id, text: label }), inp); };
+  const seg = el('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Hur säkert' });
+  ['Bekräftat', 'Delvis bekräftat', 'Tolkning'].forEach((v) => {
+    const id = `j-${idx}-s-${v}`; const r = el('input', { type: 'radio', name: `j-${idx}-s`, id }); r.checked = (p.sakerhet || 'Tolkning') === v;
+    r.addEventListener('change', () => upd('sakerhet', v));
+    seg.append(el('label', { for: id }, r, document.createTextNode(v)));
+  });
+  return el('div', { class: 'person' },
+    el('div', { class: 'person-head' }, el('h3', { text: p.namn || 'Ny jurymedlem' }), el('button', { type: 'button', class: 'btn small', onclick: () => { state.jury.splice(idx, 1); save(); render(); }, text: 'Ta bort' })),
+    el('div', { class: 'grid2' }, txt('namn', 'Namn'), txt('roll', 'Roll och organisation')),
+    txt('bakgrund', 'Bakgrund', true),
+    txt('sagt', 'Vad hen själv har sagt att hen letar efter', true),
+    txt('kalla', 'Källor och länkar'),
+    el('div', { class: 'field' }, el('span', { class: 'hint', text: 'Hur säkert är det hen letar efter?' }), seg));
+}
+function solutionCard(sol, idx) {
+  const upd = (k, v) => { state.solutions[idx][k] = v; save(); };
+  const n = el('input', { type: 'text', id: `s-${idx}-n` }); n.value = sol.namn || ''; n.addEventListener('input', () => upd('namn', n.value));
+  const d = el('textarea', { id: `s-${idx}-d` }); d.value = sol.beskrivning || ''; d.style.minHeight = '70px'; d.addEventListener('input', () => upd('beskrivning', d.value));
+  return el('div', { class: 'person' },
+    el('div', { class: 'person-head' }, el('h3', { text: sol.namn || 'Ny lösning' }), el('button', { type: 'button', class: 'btn small', onclick: () => { state.solutions.splice(idx, 1); save(); render(); }, text: 'Ta bort' })),
+    el('div', { class: 'field' }, el('label', { for: `s-${idx}-n`, text: 'Namn' }), n),
+    el('div', { class: 'field' }, el('label', { for: `s-${idx}-d`, text: 'Kort beskrivning och läge' }), d));
+}
+
+function missingList() {
+  const out = [];
+  STEPS.filter((s) => !s.final).forEach((s) => s.asks.forEach(([t], i) => { if (!state.checks[s.id + ':' + i]) out.push(s.title + ': ' + t); }));
+  return out;
+}
+function intake() {
+  const L = []; const f = (sid, id) => (state.fields[sid + ':' + id] || '').trim();
+  L.push('# Intag: ' + (f('uppdrag', 'namn') || 'namnlös utmaning'), '');
+  for (const s of STEPS.filter((x) => !x.final)) {
+    L.push('## ' + s.title);
+    s.asks.forEach(([t], i) => L.push(`- [${state.checks[s.id + ':' + i] ? 'x' : ' '}] ${t}`));
+    for (const fd of s.fields || []) { const v = f(s.id, fd.id); if (v) L.push('', `**${fd.label}**`, v); }
+    if (s.people) state.jury.forEach((p) => { L.push('', `### ${p.namn || 'Namnlös'}${p.roll ? ', ' + p.roll : ''}`, `- Säkerhet: ${p.sakerhet || 'Tolkning'}`); if (p.bakgrund) L.push(`- Bakgrund: ${p.bakgrund}`); if (p.sagt) L.push(`- Letar efter: ${p.sagt}`); if (p.kalla) L.push(`- Källor: ${p.kalla}`); });
+    if (s.solutions) state.solutions.forEach((x) => { L.push('', `### ${x.namn || 'Namnlös'}`); if (x.beskrivning) L.push(x.beskrivning); });
+    L.push('');
+  }
+  const miss = missingList();
+  if (miss.length) { L.push('## Saknas', ...miss.map((m) => '- ' + m), ''); }
+  L.push('## Uppdrag till Claude', 'Gör om intaget till data/kriterier.csv, data/jury.csv, data/jury_intresse.csv och data/poang.csv enligt README i hackathon-eval. Bara det som har sagts blir kriterier, med källa och ordagrant citat. Märk varje persona som Bekräftat, Delvis bekräftat eller Tolkning. Lista det som saknas och vad det skulle ändra.');
+  return L.join('\n');
+}
+
+function render() {
+  renderRail(); meter();
+  const s = STEPS[state.step]; const card = document.getElementById('step'); card.replaceChildren();
+  card.append(el('span', { class: 'label', text: `Steg ${state.step + 1} av ${STEPS.length}` }), el('h2', { text: s.title }));
+  if (!s.final) {
+    card.append(el('p', { class: 'why', text: s.why }), asksList(s));
+    if (PREFILL && PREFILL.notes && PREFILL.notes[s.id]) card.append(el('div', { class: 'field' }, el('h3', { text: 'Läget hos er' }), el('p', { class: 'muted', text: PREFILL.notes[s.id] })));
+    for (const f of s.fields || []) card.append(fieldInput(s.id, f));
+    if (s.people) { state.jury.forEach((p, i) => card.append(personCard(p, i))); card.append(el('button', { type: 'button', class: 'btn ghost', onclick: () => { state.jury.push({ sakerhet: 'Tolkning' }); save(); render(); }, text: '+ Lägg till jurymedlem' })); }
+    if (s.solutions) { state.solutions.forEach((x, i) => card.append(solutionCard(x, i))); card.append(el('button', { type: 'button', class: 'btn ghost', onclick: () => { state.solutions.push({}); save(); render(); }, text: '+ Lägg till lösning' })); }
+  } else {
+    const miss = missingList();
+    card.append(el('p', { class: 'muted', text: 'Kopiera intaget och ge det till Claude tillsammans med filerna. Claude gör kriterier, personas och poäng av det, och säger vad som saknas.' }));
+    if (miss.length) { const ul = el('ul', { class: 'missing' }); miss.forEach((m) => ul.append(el('li', { text: m }))); card.append(el('div', { class: 'field' }, el('h3', { text: `Saknas fortfarande (${miss.length})` }), ul)); }
+    else card.append(el('p', { text: 'Allt är insamlat.' }));
+    const pre = el('pre', { class: 'out', id: 'out', tabindex: '0', text: intake() });
+    const status = el('span', { class: 'status', role: 'status' });
+    const copy = el('button', { type: 'button', class: 'btn primary', text: 'Kopiera intaget', onclick: () => {
+      const t = intake();
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); status.textContent = 'Texten är markerad. Kopiera med Ctrl+C.'; };
+      try { navigator.clipboard.writeText(t).then(() => { status.textContent = 'Kopierat.'; }, fallback); } catch (e) { fallback(); }
+    } });
+    card.append(el('div', { class: 'btns' }, copy, status), pre,
+      el('div', { class: 'next' },
+        el('div', {}, el('b', { text: 'Kriterier' }), document.createTextNode('Ur briefen, inspelningarna och anteckningarna, med vikt och citat.')),
+        el('div', {}, el('b', { text: 'Personas' }), document.createTextNode('Juryn med intresse per kriterium och hur säkert det är.')),
+        el('div', {}, el('b', { text: 'Poäng' }), document.createTextNode('Varje lösning mot varje kriterium, i spindeldiagrammet.'))));
+  }
+  const back = state.step > 0 ? el('button', { type: 'button', class: 'btn', text: '← ' + STEPS[state.step - 1].title, onclick: () => go(state.step - 1) }) : el('span');
+  const fwd = state.step < STEPS.length - 1 ? el('button', { type: 'button', class: 'btn primary', text: STEPS[state.step + 1].title + ' →', onclick: () => go(state.step + 1) }) : null;
+  card.append(el('div', { class: 'btns' }, back, fwd));
+}
+render();
+</script>
+
+</body>
+</html>

@@ -20,6 +20,7 @@ flowchart LR
   D --> O4[Träff per jurymedlem]
 ```
 
+0. **Börja med onboarding.** Öppna `onboarding/index.html` i en webbläsare. Den frågar efter allt underlag i sju steg, visar vad som saknas och ger ett intag att ge till Claude. Eller be Claude köra onboarding direkt, enligt `CLAUDE.md`.
 1. **Samla underlag** i `underlag/`: hackathon-briefen, projektbriefen, inspelningar och transkript, anteckningar och chattar.
 2. **Ta fram kriterier** ur underlaget till `data/kriterier.csv`. Ett krav per rad, med källa och ordagrant citat. Bara det som faktiskt har sagts, inga egna gissningar.
 3. **Beskriv juryn** i `data/jury.csv`: roll, bakgrund och vad varje person letar efter. Lägg sedan in i `data/jury_intresse.csv` hur mycket varje person bryr sig om varje kriterium.
@@ -91,6 +92,7 @@ Poängen och intressena är bedömningar, inte mätningar. Skriv vem som bedömd
 ```
 data/            kriterier, poäng, jury och juryns intressen
 dashboard/       sidan som ritar diagrammen
+onboarding/      guiden som samlar in underlaget
 underlag/
   brief/         hackathon-brief, projektbrief och uppdragsgivarens material
   inspelningar/  inspelningar och transkript
